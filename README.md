@@ -7,6 +7,8 @@ A server-rendered League of Legends stats site. It is a SvelteKit app that sits 
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - Progress: [docs/PROGRESS.md](docs/PROGRESS.md)
 
+`.factory/stages/api_spec_guard/` holds a check that agent-factory runs on its pull requests. Only a person may change it; see the header comment in [`api_spec_guard.py`](.factory/stages/api_spec_guard/api_spec_guard.py).
+
 ## Requirements
 
 - Node 22.18 or later (`engines` in `package.json`)
