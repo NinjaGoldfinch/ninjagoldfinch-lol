@@ -1,3 +1,6 @@
-# allow crawling everything by default
+# Profile and match pages are built per request from riot-proxy, and a player
+# seen for the first time queues a walk of their match history there (ADR-079).
+# Everything else may be crawled.
 User-agent: *
-Disallow:
+Disallow: /summoner/
+Disallow: /match/

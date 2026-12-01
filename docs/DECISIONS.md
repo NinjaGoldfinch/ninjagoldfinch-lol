@@ -1303,3 +1303,28 @@ Date: 2026-11-11 · Task: FIX-20 (owner's review of #150; refines ADR-075)
 - An entry with an unknown or missing state now sorts ahead of `info` incidents and scheduled maintenance, with an amber dot; its label stays the raw state, or none.
 - An update edited after a newer one was posted no longer replaces it on the card. An update with only an `updated_at` is ranked by it, so an edit time still stands in for a missing posting time.
 - Both rules are pinned by unit tests: the order with a missing and an unknown maintenance state, a maintenance with no state in `statusView`, and the A/B case above. A real recording of a feed with something open (`docs/notes/status-card.md`) would show whether Riot edits updates in place.
+
+## ADR-079: `robots.txt` keeps crawlers off profile and match pages
+
+Date: 2026-12-02 · Task: FIX-25 (owner, 2026-12-02; adds to ADR-065)
+
+**Context.** `static/robots.txt` allowed every crawler everywhere. From 2026-11-25, about 18:36 UTC, Anthropic's search crawler (`Claude-SearchBot`) walked the site: Cloudflare's AI Crawl Control counted 195,460 requests from it in the seven days to 2026-12-02, and none from any other crawler it lists. Profile pages link to matches and matches link to their ten players, so the walk never ran out of pages.
+
+- **What it cost.** A profile is not a page riot-proxy has already computed. The first page of a player's matches records the player and queues a walk of their history at bulk priority, up to `LOOKUP_BACKFILL_LIMIT` matches (`riot-proxy:src/routes/players.rs`, `maybe_backfill`; 200 in production). riot-proxy's journal shows 2 to 24 such first lookups a day until 2026-11-21 and 9,000 to 11,900 a day from 2026-11-26, every one from this site's key. By 2026-12-02 it held 63,077 queued walks and about 274,000 queued match downloads, 210,000 of them OC1, against a Riot key that allows 100 requests per two minutes per region. Its daily ladder crawls overran, and it answered about 14,000 requests in three days with `RATE_LIMITED`.
+- **Why the rate limit did not stop it.** ADR-065's rule blocks an address after 20 requests in 10 seconds. The crawler asked for about 20 pages a minute over the whole site.
+- **What was done on the day** (owner, 2026-12-02, outside the repo). A Cloudflare custom rule, "Block Claude-SearchBot on summoner and match pages": `(http.user_agent contains "Claude-SearchBot") and (starts_with(http.request.uri.path, "/summoner/") or starts_with(http.request.uri.path, "/match/"))`, action Block, checked from outside (`403` on `/summoner/test`, `200` on `/champions/jayce` with that user agent). The queued walks were deleted through riot-proxy's admin API. That rule names one crawler; the next one would do the same.
+
+**Decision.**
+
+- **`robots.txt` disallows `/summoner/` and `/match/` for every crawler**, in one `User-agent: *` group, and nothing else. Both prefixes cover every route that takes a player or a match: the two profile routes, the two match routes, their `__data.json` and the old region URLs.
+- **The rest stays crawlable**: `/`, `/about`, `/champions`, `/champions/*` and `/search`. The champion pages are analytics riot-proxy has already computed and the edge holds for 10 minutes (ADR-065); they are what a search engine should index. `/search` redirects a Riot ID to its profile, which is disallowed.
+- **One group, no crawler named.** A crawler follows the most specific group that names it and ignores `*` (RFC 9309, section 2.2.1), so a group for one crawler in this file would have to repeat both rules or it would lift them.
+- **The Cloudflare rule stays** until the owner removes it. `robots.txt` is a request; the rule is enforced.
+
+**Consequences.**
+
+- Profile and match pages drop out of search engines that obey `robots.txt`, as their crawlers next read the file. Nobody reaches a player's page from a search result; they search on the site. The owner accepted that on 2026-12-02 by asking for these two paths to be disallowed.
+- A crawler that ignores `robots.txt` is not stopped by this. ADR-065's rate limit and a rule like the one above are what stop it.
+- Cloudflare prepends its own content to the file it serves (the zone's "Bot Preference Sync" was on; the served file was read on 2026-12-02): on that date a `User-agent: *` group with `Allow: /` and a content signal, then `Disallow: /` groups for named training crawlers, none of them for `Claude-SearchBot`. Two groups for `*` are combined and the longest matching rule wins (RFC 9309, sections 2.2.1 and 2.2.2), so `Disallow: /summoner/` holds against that `Allow: /`. A parser that reads only the first `*` group would see `Allow: /` alone. If Cloudflare ever adds a group naming a crawler without these two rules, that crawler is no longer asked to stay out; check the served file, `https://ninjagoldfinch.lol/robots.txt`, after changing those settings.
+- `tests/unit/robots.test.ts` pins it: the two prefixes are disallowed under every route, the rest is allowed, the file has one group for `*`, and every top-level route directory that takes a `[riotId]` or `[matchId]` is disallowed, so a new route of that kind fails the test until it is added here.
+- riot-proxy has no cap of its own on queued first-lookup walks. That is a candidate task there, not this repository's to fix.
