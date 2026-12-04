@@ -10,6 +10,6 @@
 	<title>{view.title} · {PUBLIC_SITE_NAME}</title>
 </svelte:head>
 
-<h1 class="text-2xl font-semibold">{view.title}</h1>
+<h1 class="text-32 font-medium">{view.title}</h1>
 <p class="mt-2 text-muted">{view.detail}</p>
-<p class="mt-6"><a href="/" class="text-accent hover:underline">Back to search</a></p>
+<p class="mt-6"><a href="/" class="btn btn-secondary">Back to search</a></p>

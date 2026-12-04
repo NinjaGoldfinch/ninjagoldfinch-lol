@@ -139,14 +139,15 @@
 			{highlight ? `Back to ${highlight.gameName}#${highlight.tagLine}` : 'Back to profile'}</a
 		>
 	{/if}
-	<h1 class="text-2xl font-semibold">{data.queue}</h1>
+	<h1 class="text-32 font-medium">{data.queue}</h1>
 	<div class="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
 		<p class="text-sm text-muted">{facts.join(' · ')}</p>
 		{#if firstBuild}
 			<a
 				href={buildHref(firstBuild.participantId)}
 				onclick={(event) => openBuild(firstBuild.participantId, event)}
-				class="text-sm text-accent hover:underline">{own ? 'Your build' : 'Builds'}</a
+				class="text-text-2 underline decoration-border-strong underline-offset-3 hover:text-text"
+				>{own ? 'Your build' : 'Builds'}</a
 			>
 		{/if}
 	</div>
@@ -160,7 +161,7 @@
 			data-sveltekit-replacestate
 			data-sveltekit-reset="false"
 			class="-mb-px border-b-2 px-3 py-2 text-sm {tab === t.id
-				? 'border-accent text-text'
+				? 'border-text text-text'
 				: 'border-transparent text-muted hover:text-text'}">{t.label}</a
 		>
 	{/each}

@@ -17,8 +17,9 @@ async function recorded(page: Page, name: string) {
 async function search(page: Page, riotId: string) {
 	const form = page.getByRole('banner').getByRole('search');
 	// A textbox, or a combobox on pages that suggest champions (the front page).
+	// The header's box has no button: Enter submits it, as it does without JavaScript.
 	await form.getByLabel('Riot ID or champion').fill(riotId);
-	await form.getByRole('button', { name: 'Search' }).click();
+	await form.getByLabel('Riot ID or champion').press('Enter');
 }
 
 test.describe('without JavaScript', () => {

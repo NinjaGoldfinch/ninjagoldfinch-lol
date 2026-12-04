@@ -20,5 +20,5 @@
 	loading={priority ? 'eager' : 'lazy'}
 	fetchpriority={priority ? 'high' : 'auto'}
 	decoding="async"
-	class="rounded bg-surface"
+	class="rounded-sm bg-raised"
 />

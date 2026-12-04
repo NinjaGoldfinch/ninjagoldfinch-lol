@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Select from '#lib/components/Select.svelte';
 	import { withPick, type VsPick } from '#lib/domain/champion-page.ts';
 	import {
 		DEFAULT_SORT,
@@ -55,9 +56,8 @@
 							vs && { slug: vs.slug, lane: null }
 						)}"
 						aria-current={current ? 'page' : undefined}
-						class="block rounded border px-3 py-1.5 text-sm {current
-							? 'border-accent bg-accent text-bg'
-							: 'border-border bg-surface hover:text-accent'}">{tab.label}</a
+						class="flex h-8 items-center rounded-md px-3 {current ? 'raised-ring' : 'chip'}"
+						>{tab.label}</a
 					>
 				</li>
 			{/each}
@@ -77,24 +77,16 @@
 		{#if vs?.lane}<input type="hidden" name="lane" value={vs.lane} />{/if}
 		<label>
 			<span class="sr-only">Patch</span>
-			<select
-				name="patch"
-				onchange={submit}
-				class="h-9 rounded border border-border bg-bg px-2 text-sm focus:border-accent focus:outline-none"
-			>
+			<Select name="patch" onchange={submit}>
 				<option value="all" selected={shownPatch === 'all'}>All patches</option>
 				{#each options as patch (patch)}
 					<option value={patch} selected={shownPatch === patch}>Patch {patch}</option>
 				{/each}
-			</select>
+			</Select>
 		</label>
 		<label>
 			<span class="sr-only">Tier</span>
-			<select
-				name="rank"
-				onchange={submit}
-				class="h-9 rounded border border-border bg-bg px-2 text-sm focus:border-accent focus:outline-none"
-			>
+			<Select name="rank" onchange={submit}>
 				<option value="" selected={rank === ''}>All tiers</option>
 				{#each [{ label: 'Tier and above', ranks: RANK_OPTIONS.ranges }, { label: 'One tier', ranks: RANK_OPTIONS.tiers }] as group (group.label)}
 					<optgroup label={group.label}>
@@ -105,12 +97,10 @@
 						{/each}
 					</optgroup>
 				{/each}
-			</select>
+			</Select>
 		</label>
 		<noscript>
-			<button type="submit" class="h-9 rounded border border-border bg-surface px-3 text-sm">
-				Apply
-			</button>
+			<button type="submit" class="btn h-8 btn-secondary px-3">Apply</button>
 		</noscript>
 	</form>
 </div>

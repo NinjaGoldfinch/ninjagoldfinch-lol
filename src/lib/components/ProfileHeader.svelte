@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { enhance } from '$app/forms';
 	import type { Summoner } from '#lib/api/riot.ts';
 	import { profileIconUrl } from '#lib/assets.ts';
@@ -54,15 +55,15 @@
 		/>
 	{/if}
 	<div class="min-w-0 flex-1">
-		<h1 class="text-2xl font-semibold [overflow-wrap:anywhere]">
-			{riotId.gameName}<span class="text-muted">#{riotId.tagLine}</span>
+		<h1 class="text-2xl font-medium [overflow-wrap:anywhere] sm:text-32">
+			{riotId.gameName}<span class="font-normal text-muted">#{riotId.tagLine}</span>
 		</h1>
-		<p class="mt-1 text-sm text-muted">
+		<p class="mt-1 text-text-2">
 			{[regionLabel, summoner && `Level ${summoner.summonerLevel}`].filter(Boolean).join(' · ')}
 		</p>
 	</div>
 	<div
-		class="flex w-full flex-row-reverse items-center justify-between gap-2 text-sm sm:w-auto sm:flex-col sm:items-end sm:gap-1"
+		class="flex w-full flex-row-reverse items-center justify-between gap-2 sm:w-auto sm:flex-col sm:items-end sm:gap-1"
 	>
 		<!-- POST, so crawlers never spend Riot quota; works without JavaScript. -->
 		<form
@@ -72,12 +73,8 @@
 				({ update }) =>
 					update({ invalidateAll: false })}
 		>
-			<button
-				type="submit"
-				disabled={remaining > 0}
-				class="h-9 rounded border border-border bg-surface px-4 font-medium hover:border-accent disabled:cursor-not-allowed disabled:opacity-50"
-			>
-				Refresh
+			<button type="submit" disabled={remaining > 0} class="btn btn-secondary">
+				<RefreshCw />Refresh
 			</button>
 		</form>
 		<p class="text-xs text-muted">

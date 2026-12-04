@@ -35,7 +35,7 @@
 			<tbody aria-label="{result.label} · {team.name}">
 				<tr>
 					<th scope="rowgroup" colspan="4" class="pb-1 text-left font-normal {t > 0 ? 'pt-3' : ''}">
-						<span class="font-semibold {result.text}">{result.label}</span>
+						<span class="font-medium {result.text}">{result.label}</span>
 						<span class="text-muted">· {team.name} ·</span>
 						{team.kills} / {team.deaths} / {team.assists}
 					</th>
@@ -45,7 +45,7 @@
 					<tr
 						aria-label={player.champion.name}
 						aria-current={own ? 'true' : undefined}
-						class={own ? 'bg-accent/10 shadow-[inset_3px_0_0_var(--color-accent)]' : ''}
+						class={own ? 'bg-raised shadow-[inset_3px_0_0_var(--color-text-2)]' : ''}
 					>
 						<td class="py-0.5 pr-2 pl-1.5">
 							<div class="flex items-center gap-2">
@@ -57,7 +57,7 @@
 										size={22}
 									/>
 								{:else}
-									<span class="block size-[22px] shrink-0 rounded bg-bg"></span>
+									<span class="block size-[22px] shrink-0 rounded-sm bg-raised"></span>
 								{/if}
 								{#if player.riotId}
 									<a
@@ -76,7 +76,7 @@
 						</td>
 						<td class="px-2 py-0.5" title="{formatNumber(player.damage)} damage to champions">
 							<span class="sr-only">{formatNumber(player.damage)} damage</span>
-							<div class="h-1 w-14 rounded-full bg-bg" aria-hidden="true">
+							<div class="h-1 w-14 rounded-full bg-raised" aria-hidden="true">
 								<div
 									class="h-1 rounded-full bg-muted"
 									style:width="{maxDamage > 0 ? (player.damage / maxDamage) * 100 : 0}%"

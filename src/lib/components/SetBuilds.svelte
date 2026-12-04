@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { runeIconUrl, summonerSpellIconUrl } from '#lib/assets.ts';
+	import Select from '#lib/components/Select.svelte';
+
 	import { formatSkillOrder } from '#lib/domain/builds.ts';
 	import {
 		roleLabel,
@@ -52,7 +54,7 @@
 	} = $props();
 
 	const build = $derived(setBuilds?.builds[open] ?? setBuilds?.builds[0]);
-	const label = 'text-xs font-medium tracking-wide text-muted uppercase';
+	const label = 'text-13 text-muted';
 	const games = (n: number) => `${n.toLocaleString('en')} ${n === 1 ? 'game' : 'games'}`;
 
 	const submit = (event: Event & { currentTarget: HTMLSelectElement }) =>
@@ -79,7 +81,7 @@
 					height={i === 0 ? 28 : 20}
 					loading="lazy"
 					decoding="async"
-					class="rounded-full bg-bg"
+					class="rounded-full bg-raised"
 				/>
 			{:else}<span class="text-muted">–</span>{/if}
 		{/each}
@@ -98,20 +100,16 @@
 					height="24"
 					loading="lazy"
 					decoding="async"
-					class="rounded-sm bg-bg"
+					class="rounded bg-raised"
 				/>
 			{:else}<span class="text-muted">–</span>{/if}
 		{/each}
 	</span>
 {/snippet}
 
-<section
-	id="builds"
-	aria-labelledby="builds-heading"
-	class="rounded border border-border bg-surface"
->
+<section id="builds" aria-labelledby="builds-heading" class="card">
 	<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border px-4 py-3">
-		<h2 id="builds-heading" class="font-semibold">Builds</h2>
+		<h2 id="builds-heading" class="font-medium">Builds</h2>
 		{#if setBuilds && build}
 			<p class="text-sm text-muted">
 				{setBuilds.role ? `${roleLabel(setBuilds.role)} · ` : ''}{games(setBuilds.totalGames)} with a
@@ -131,11 +129,7 @@
 			{#each fields as [name, value] (name)}<input type="hidden" {name} {value} />{/each}
 			<label>
 				<span class="sr-only">Against</span>
-				<select
-					name="vs"
-					onchange={submit}
-					class="h-9 max-w-full rounded border border-border bg-bg px-2 text-sm focus:border-accent focus:outline-none"
-				>
+				<Select name="vs" onchange={submit}>
 					<option value="" selected={!vs}>vs any opponent</option>
 					{#each choices as choice (choice.opponentId)}
 						<option value={choice.slug} selected={vs?.opponentId === choice.opponentId}
@@ -144,12 +138,10 @@
 								: ` · ${choice.games.toLocaleString('en')}`}</option
 						>
 					{/each}
-				</select>
+				</Select>
 			</label>
 			<noscript>
-				<button type="submit" class="h-9 rounded border border-border bg-surface px-3 text-sm">
-					Apply
-				</button>
+				<button type="submit" class="btn h-8 btn-secondary px-3">Apply</button>
 			</noscript>
 		</form>
 	{/if}
@@ -163,15 +155,13 @@
 					aria-current={current ? 'page' : undefined}
 					data-sveltekit-reset="false"
 					data-sveltekit-replacestate
-					class="flex items-center gap-2 rounded border px-2 py-1.5 text-sm {current
-						? 'border-accent bg-bg'
-						: 'border-border hover:border-accent'}"
+					class="flex items-center gap-2 rounded-md px-2 py-2 {current ? 'raised-ring' : 'chip'}"
 				>
 					<span class="flex gap-0.5">
 						{#each option.core as item (item.id)}<ItemIcon {version} {item} size={24} />{/each}
 					</span>
 					<span class="tabular-nums">
-						<span class="font-semibold {isLowSample(option.games) ? 'text-muted' : ''}"
+						<span class="font-medium {isLowSample(option.games) ? 'text-muted' : ''}"
 							>{formatRate(option.winRate)}</span
 						>
 						<span class="text-xs text-muted">{games(option.games)}</span
@@ -204,7 +194,7 @@
 				{#if !vs || build.skillOrder}
 					<div>
 						<dt class={label}>Skills</dt>
-						<dd class="mt-1 text-sm font-semibold">
+						<dd class="mt-1 text-sm font-medium">
 							{build.skillOrder ? formatSkillOrder(build.skillOrder) : '–'}
 						</dd>
 					</div>
@@ -238,20 +228,20 @@
 				<ol class="mt-2 flex flex-wrap items-start gap-x-2 gap-y-3" aria-label="Item path">
 					{#each build.core as item, i (item.id)}
 						<li class="flex items-start gap-2">
-							{#if i > 0}<span class="mt-1.5 text-muted" aria-hidden="true">›</span>{/if}
+							{#if i > 0}<span class="mt-2 text-muted" aria-hidden="true">›</span>{/if}
 							<ItemIcon {version} {item} size={32} />
 						</li>
 					{/each}
 					{#each build.next as options, step (step)}
 						<li class="flex items-start gap-2">
-							<span class="mt-1.5 text-muted" aria-hidden="true">›</span>
+							<span class="mt-2 text-muted" aria-hidden="true">›</span>
 							{#if options.length === 0}
-								<span class="mt-1.5 text-muted">–</span>
+								<span class="mt-2 text-muted">–</span>
 							{:else}
 								<!-- The options for the 3rd, 4th and 5th item, most played first. -->
 								<ul class="flex flex-col gap-1" aria-label="Item {step + 3} options">
 									{#each options as option (option.id)}
-										<li class="flex items-center gap-1.5">
+										<li class="flex items-center gap-2">
 											<ItemIcon {version} item={option} />
 											{@render rated(option.winRate, option.games)}
 										</li>
@@ -283,7 +273,7 @@
 				{:else}
 					<ul class="mt-2 flex flex-wrap gap-3" aria-label="Most played items">
 						{#each popular.items as item (item.id)}
-							<li class="flex items-center gap-1.5">
+							<li class="flex items-center gap-2">
 								<ItemIcon {version} {item} />
 								{@render rated(item.winRate, item.games)}
 							</li>
@@ -294,7 +284,7 @@
 			<div class="flex flex-wrap gap-x-10 gap-y-5">
 				<div>
 					<h3 class={label}>Runes</h3>
-					<ul class="mt-2 flex flex-col gap-1.5" aria-label="Most played runes">
+					<ul class="mt-2 flex flex-col gap-2" aria-label="Most played runes">
 						{#each popular.runes as choice, i (i)}
 							<li class="flex items-center gap-2 text-xs tabular-nums">
 								{@render runes(choice)}
@@ -305,7 +295,7 @@
 				</div>
 				<div>
 					<h3 class={label}>Spells</h3>
-					<ul class="mt-2 flex flex-col gap-1.5" aria-label="Most played spells">
+					<ul class="mt-2 flex flex-col gap-2" aria-label="Most played spells">
 						{#each popular.spells as choice, i (i)}
 							<li class="flex items-center gap-2 text-xs tabular-nums">
 								{@render spells(choice.spells)}

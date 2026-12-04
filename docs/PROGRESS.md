@@ -97,7 +97,7 @@ Exit check (amended in ADR-011): a profile with a page of matches (10) renders i
 
 Owner request 2026-12-05: build the design review in `docs/design/unslop/BRIEF.md`, its mockups and reference images, one phase per PR, each reviewed before the next (ADR-080). The tasks follow the brief's phases; phase 3a ships first.
 
-- [ ] UN-01 Phase 1, theme, type and global details: the brief's tokens in `src/app.css`, IBM Plex Sans and Mono at 400 and 500, no weight above 500, no uppercase tracked labels, nothing below 12px, the type scale, radii and hairline borders, lavender only on Search, the logo mark and focus rings, the active-filter and button treatments, `:focus-visible` rings, colour-only transitions, lucide icons in place of text arrows, the header, spacing on the 4px grid
+- [x] UN-01 Phase 1, theme, type and global details: the brief's tokens in `src/app.css`, IBM Plex Sans and Mono at 400 and 500, no weight above 500, no uppercase tracked labels, nothing below 12px, the type scale, radii and hairline borders, lavender only on Search, the logo mark and focus rings, the active-filter and button treatments, `:focus-visible` rings, colour-only transitions, lucide icons in place of text arrows, the header, spacing on the 4px grid (ADR-081)
 - [ ] UN-02 Phase 2, pages and the win-rate bar: `WinRateBar`, the tables, segmented controls and selects, and `/`, `/champions` and the profile page as in `reference/after-*.png`
 - [x] UN-03 Phase 3a, blank icons on `/champions`: the first 15 rows' icons eager with `fetchpriority="high"`, the rest lazy, every icon with its `width` and `height`; `docs/design/unslop/` committed (ADR-080) — #164
 - [ ] UN-04 Phase 3b, server status beside the hero on `/`, the board below it at full width, stacked below about 1024px

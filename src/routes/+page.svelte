@@ -22,28 +22,29 @@
 	{#if data.patchLabel !== null || data.totalGames !== null}
 		<p class="mb-4 flex flex-wrap justify-center gap-2 text-xs">
 			{#if data.patchLabel !== null}
-				<span class="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-accent"
+				<span class="rounded-full border border-border px-3 py-0.5 text-text-2"
 					>Patch {data.patchLabel}</span
 				>
 			{/if}
 			{#if data.totalGames !== null}
-				<span class="rounded-full border border-border px-2.5 py-0.5 text-muted"
+				<span class="rounded-full border border-border px-3 py-0.5 text-muted"
 					>{formatCount(data.totalGames)} ranked games analysed</span
 				>
 			{/if}
 		</p>
 	{/if}
-	<h1 class="text-3xl font-semibold sm:text-4xl">Look up any League player</h1>
-	<p class="mt-2 text-muted">
+	<h1 class="text-32 font-medium sm:text-44">Look up any League player</h1>
+	<p class="mt-4 text-lg text-text-2">
 		Type a Riot ID and we find the region. Or type a champion for builds and matchups.
 	</p>
 	<div class="mt-6">
 		<SearchForm size="large" champions={data.championNames} />
 	</div>
-	<p class="mt-2 text-xs text-muted">
+	<p class="mt-3 text-sm text-muted">
 		Try {#each EXAMPLE_SEARCHES as example, i (example.href)}{separator(i)}<a
 				href={example.href}
-				class="text-text underline decoration-border hover:text-accent">{example.label}</a
+				class="text-text-2 underline decoration-border-strong underline-offset-3 hover:text-text"
+				>{example.label}</a
 			>{/each}
 	</p>
 </section>

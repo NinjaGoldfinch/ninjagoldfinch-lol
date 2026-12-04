@@ -1,6 +1,6 @@
 # Dependencies
 
-Every third-party package ninjagoldfinch.lol uses, what it is for, the version installed at `e7c395c`, and how versions are pinned. The site has one runtime dependency; everything else builds, checks or tests it.
+Every third-party package ninjagoldfinch.lol uses, what it is for, the version installed at `e7c395c`, and how versions are pinned. The site has four runtime dependencies, the riot-proxy client and the fonts and icons the browser gets; everything else builds, checks or tests it.
 
 ## How versions are pinned
 
@@ -8,17 +8,20 @@ Every third-party package ninjagoldfinch.lol uses, what it is for, the version i
 - The package manager is pinned with `"packageManager": "pnpm@12.10.1"` (`package.json:6`). pnpm's own entry is kept out of the lockfile with `pmOnFail: ignore`, so GitHub's dependency graph (and Dependabot alerts) sees the app's packages; corepack, not pnpm, enforces the pin (ADR-005, `pnpm-workspace.yaml:3-7`). Production installs pnpm 12.10.1 with `npm install -g` and does not use corepack ([deployment/install.md](../deployment/install.md#2-pnpm)).
 - Node is pinned by range, `>=22.18`, enforced by `engine-strict=true` (`package.json:7-9`, `.npmrc:1`).
 - `allowBuilds: esbuild: true` lets esbuild's install script run; others are not allowed to (`pnpm-workspace.yaml:1-2`).
-- A new runtime dependency needs the owner's agreement first (`CLAUDE.md:26-27`), and ADR-006 records the case for the one there is.
+- A new runtime dependency needs the owner's agreement first (`CLAUDE.md:26-27`), and ADR-006 and ADR-081 record the case for the four there are.
 
 Version numbers below are those installed from the lockfile on 2026-10-20 (`node -p "require('./node_modules/<pkg>/package.json').version"`).
 
 ## Runtime
 
-| Package         | Range     | Installed | Purpose                                                                                                                              | Notes                                                                                                                                                                                                            |
-| --------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `openapi-fetch` | `^0.17.0` | 0.17.0    | The typed riot-proxy client: path templates and parameters checked against the generated types (`src/lib/server/proxy.ts:2,144-150`) | ADR-006: about 6 kB, one dependency; replaces re-typing riot-proxy's paths by hand. Listed under `devDependencies` since ADR-052, so adapter-node bundles it into `build/` and a release needs no `node_modules` |
+| Package                     | Range     | Installed | Purpose                                                                                                                                         | Notes                                                                                                                                                                                                            |
+| --------------------------- | --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openapi-fetch`             | `^0.17.0` | 0.17.0    | The typed riot-proxy client: path templates and parameters checked against the generated types (`src/lib/server/proxy.ts:2,144-150`)            | ADR-006: about 6 kB, one dependency; replaces re-typing riot-proxy's paths by hand. Listed under `devDependencies` since ADR-052, so adapter-node bundles it into `build/` and a release needs no `node_modules` |
+| `@fontsource/ibm-plex-sans` | `^5.3.0`  | 5.3.0     | IBM Plex Sans at 400 and 500, self-hosted: Vite copies the font files into `build/` and serves them from the site (`src/routes/+layout.svelte`) | ADR-081: the unslop brief's typeface. OFL-1.1. Self-hosted, so the CSP's `font-src 'self'` holds and no font host is called                                                                                      |
+| `@fontsource/ibm-plex-mono` | `^5.3.0`  | 5.3.0     | IBM Plex Mono at 400 and 500, for figures and meta, as above                                                                                    | ADR-081. OFL-1.1                                                                                                                                                                                                 |
+| `@lucide/svelte`            | `~1.76.0` | 1.76.0    | The site's icons (search, arrows, chevrons, refresh), imported one by one from `@lucide/svelte/icons/*`                                         | ADR-081: the brief names lucide; each icon is a small Svelte component compiled into the bundle. ISC. Pinned to a patch range, as it releases almost daily                                                       |
 
-It and everything else, Svelte and SvelteKit included, is bundled into `build/` at build time: `package.json` has no `dependencies`, and adapter-node leaves only those outside the bundle. A release tarball therefore runs with no `node_modules` (ADR-052; `scripts/package.test.sh` checks it). Production still installs all dependencies while it builds on the host.
+They and everything else, Svelte and SvelteKit included, are bundled into `build/` at build time: `package.json` has no `dependencies`, and adapter-node leaves only those outside the bundle. A release tarball therefore runs with no `node_modules` (ADR-052; `scripts/package.test.sh` checks it). Production still installs all dependencies while it builds on the host.
 
 ## Framework and build
 

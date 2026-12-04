@@ -25,7 +25,9 @@ Prettier also formats Markdown, including everything under `docs/`. Excluded: lo
 ## Svelte and styling
 
 - Svelte 5 runes only: `$state`, `$derived`, `$props`, `$effect`. No `export let`, no `$:`, no stores for component state (`CLAUDE.md:55-56`). Runes mode is forced for every file outside `node_modules` (`vite.config.ts:10-13`).
-- Tailwind utilities with the colour tokens defined in `src/app.css:6-20` (`bg-surface`, `text-muted`, `text-accent`, `text-win`, `text-loss`, …). No inline hex colours (`CLAUDE.md:61`).
+- Tailwind utilities with the tokens in `src/app.css`'s `@theme`: colours (`bg-surface`, `bg-raised`, `border-border`, `border-border-strong`, `text-text-2`, `text-muted`, `text-win`, `text-loss`, …), IBM Plex Sans and Mono, radii (`rounded` 4px for item, spell and rune icons, `rounded-sm` 6px for champion icons and tags, `rounded-md` 8px for controls, `rounded-lg` 12px for cards) and the type scale's extra sizes (`text-13`, `text-15`, `text-32`, `text-44`). No inline hex colours (`CLAUDE.md:61`).
+- The shared styles are `@utility` classes in `src/app.css`: `card`, `control` (inputs and selects), `btn` with `btn-primary`, `btn-secondary` or `btn-ghost`, `chip` for a filter or nav link and `raised-ring` for the selected one. Selects go through `src/lib/components/Select.svelte`, for lucide's chevron. Icons are lucide's (`@lucide/svelte/icons/*`), 16px with a 1.5 stroke by default (`setLucideProps` in `src/routes/+layout.svelte`).
+- The unslop brief's rules (`docs/design/unslop/BRIEF.md`, ADR-081): no weight above 500, no text below 12px, no uppercase tracked labels, no `focus:outline-none` (one `:focus-visible` ring for everything, in `src/app.css`), no `transition-all` or hover scaling, and lavender only on the primary action (`btn-primary`), the logo mark and the focus ring. `tests/unit/design-rules.test.ts` searches `src/` for them and `tests/e2e/design.test.ts` checks the rendered pages.
 - Asset URLs only through `src/lib/assets.ts` (`CLAUDE.md:63`).
 - Pages work without JavaScript; enhancements go on top (`CLAUDE.md:59`). Filters are GET forms; Refresh is a POST form action.
 

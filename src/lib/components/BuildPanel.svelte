@@ -35,22 +35,23 @@
 		{ label: 'Secondary', ...build.runes.secondary }
 	]);
 
-	const label = 'text-xs font-medium tracking-wide text-muted uppercase';
+	const label = 'text-13 text-muted';
 </script>
 
-<section aria-labelledby="build-heading" class="rounded border border-border bg-surface">
+<section aria-labelledby="build-heading" class="card">
 	<div class="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
 		{#if line.champion.key}
 			<ChampionIcon patch={version} id={line.champion.key} name={line.champion.name} size={40} />
 		{/if}
-		<h2 id="build-heading" class="font-semibold">
+		<h2 id="build-heading" class="font-medium">
 			Build <span class="text-muted">· {line.champion.name} · {who}</span>
 		</h2>
 		<a
 			href={closeHref}
 			onclick={onclose}
 			aria-label="Close build"
-			class="ml-auto rounded px-2 text-2xl leading-none text-muted hover:bg-bg hover:text-text">×</a
+			class="ml-auto rounded-md px-2 text-2xl leading-none text-text-2 transition-colors hover:bg-raised hover:text-text"
+			>×</a
 		>
 	</div>
 
@@ -97,7 +98,7 @@
 						</div>
 						<div>
 							<dt class={label}>Skills</dt>
-							<dd class="mt-1 text-sm font-semibold">
+							<dd class="mt-1 text-sm font-medium">
 								{skillOrder ? formatSkillOrder(skillOrder) : '–'}
 							</dd>
 						</div>
@@ -109,7 +110,7 @@
 										{#each core.items as item, i (i)}
 											<li class="text-center">
 												<ItemIcon {version} {item} bare />
-												<p class="text-[11px] text-muted">{formatDuration(item.at)}</p>
+												<p class="text-xs text-muted">{formatDuration(item.at)}</p>
 											</li>
 										{/each}
 									</ol>
@@ -140,16 +141,16 @@
 							<tbody>
 								{#each SKILL_KEYS as key, slot (key)}
 									<tr>
-										<th scope="row" class="w-6 pr-1 text-left font-semibold">{key}</th>
+										<th scope="row" class="w-6 pr-1 text-left font-medium">{key}</th>
 										{#each columns as n (n)}
 											{@const up = skills[n - 1]}
 											{#if up?.slot === slot + 1}
 												<td
-													class="size-6 rounded-sm bg-accent font-semibold text-bg"
+													class="size-6 rounded bg-text-2 font-medium text-bg"
 													title="{key} at {formatDuration(up.at)}">{key}</td
 												>
 											{:else}
-												<td class="size-6 rounded-sm bg-bg"></td>
+												<td class="size-6 rounded bg-raised"></td>
 											{/if}
 										{/each}
 									</tr>
@@ -168,14 +169,14 @@
 						<ol class="mt-2 flex flex-wrap items-start gap-x-2 gap-y-3" aria-label="Shop visits">
 							{#each visits as visit, i (i)}
 								<li class="flex items-start gap-2">
-									{#if i > 0}<span class="mt-1.5 text-muted" aria-hidden="true">›</span>{/if}
+									{#if i > 0}<span class="mt-2 text-muted" aria-hidden="true">›</span>{/if}
 									<div>
 										<ul class="flex gap-0.5">
 											{#each visit.items as item (item.id)}
 												<li><ItemIcon {version} {item} count={item.count} bare /></li>
 											{/each}
 										</ul>
-										<p class="mt-0.5 text-[11px] text-muted">{formatDuration(visit.at)}</p>
+										<p class="mt-0.5 text-xs text-muted">{formatDuration(visit.at)}</p>
 									</div>
 								</li>
 							{/each}
@@ -201,7 +202,7 @@
 										height={path.label === 'Primary' && i === 0 ? 28 : 22}
 										loading="lazy"
 										decoding="async"
-										class="rounded-full bg-bg"
+										class="rounded-full bg-raised"
 									/>
 									{rune.name}
 								</li>
@@ -223,7 +224,7 @@
 									height="22"
 									loading="lazy"
 									decoding="async"
-									class="rounded-full bg-bg p-0.5"
+									class="rounded-full bg-raised p-0.5"
 								/>
 							</li>
 						{/if}

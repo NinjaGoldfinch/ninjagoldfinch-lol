@@ -25,10 +25,14 @@
 					height={size}
 					loading="lazy"
 					decoding="async"
-					class="rounded-sm"
+					class="rounded"
 				/>
 			{:else}
-				<span class="block rounded-sm bg-bg" style:width="{size}px" style:height="{size}px"></span>
+				<span
+					class="block rounded bg-raised ring-1 ring-border ring-inset"
+					style:width="{size}px"
+					style:height="{size}px"
+				></span>
 			{/if}
 		</li>
 	{/each}

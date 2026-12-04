@@ -128,7 +128,7 @@
 	<ul class="relative" style:height="{(lane?.rows ?? 1) * 1.25}rem" aria-hidden="true">
 		{#each lane?.markers ?? [] as marker, j (j)}
 			<li
-				class="absolute flex h-4 min-w-4 -translate-x-1/2 items-center justify-center rounded px-0.5 text-[10px] font-semibold ring-1 ring-surface {side ===
+				class="absolute flex h-4 min-w-4 -translate-x-1/2 items-center justify-center rounded px-0.5 text-xs font-medium ring-1 ring-surface {side ===
 				'blue'
 					? 'bg-[color-mix(in_oklab,var(--color-team-blue)_25%,var(--color-surface))] text-team-blue'
 					: 'bg-[color-mix(in_oklab,var(--color-team-red)_25%,var(--color-surface))] text-team-red'}"
@@ -146,9 +146,9 @@
 	<span></span>
 {/snippet}
 
-<section aria-labelledby="timeline-heading" class="rounded border border-border bg-surface">
+<section aria-labelledby="timeline-heading" class="card">
 	<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border px-4 py-3">
-		<h2 id="timeline-heading" class="font-semibold">Gold difference</h2>
+		<h2 id="timeline-heading" class="font-medium">Gold difference</h2>
 		{#if points.length > 0}
 			<ul class="flex gap-3 text-xs text-muted" aria-label="Key">
 				{#each teams.slice(0, 2) as team, i (team.teamId)}
@@ -177,7 +177,7 @@
 					<span class="mr-4 inline-block">
 						{teams[i].name}'s largest lead:
 						{#if lead}
-							<span class="font-semibold">+{formatNumber(Math.abs(lead.lead))}</span>
+							<span class="font-medium">+{formatNumber(Math.abs(lead.lead))}</span>
 							<span class="text-muted">at {formatDuration(lead.at)}</span>
 						{:else}
 							<span class="text-muted">none</span>
@@ -194,7 +194,7 @@
 				<div class="relative" aria-hidden="true">
 					{#each grid as g (g)}
 						<span
-							class="absolute right-2 -translate-y-1/2 text-[11px] text-muted tabular-nums"
+							class="absolute right-2 -translate-y-1/2 text-xs text-muted tabular-nums"
 							style:top="{y(g)}%">{formatLead(g)}</span
 						>
 					{/each}
@@ -303,7 +303,7 @@
 							aria-hidden="true"
 						>
 							<div class="text-muted tabular-nums">{formatDuration(active.at)}</div>
-							<div class="flex items-center gap-1.5 font-semibold">
+							<div class="flex items-center gap-2 font-medium">
 								{#if active.lead !== 0}
 									<span
 										class="size-2 rounded-full {active.lead > 0 ? 'bg-team-blue' : 'bg-team-red'}"
@@ -318,7 +318,7 @@
 				<div class="relative" aria-hidden="true">
 					{#if last}
 						<span
-							class="absolute left-2 -translate-y-1/2 text-xs font-semibold tabular-nums"
+							class="absolute left-2 -translate-y-1/2 text-xs font-medium tabular-nums"
 							style:top="{y(Math.max(-axis.limit, Math.min(axis.limit, last.lead)))}%"
 							>{formatLead(last.lead)}</span
 						>
@@ -331,7 +331,7 @@
 				<div class="relative h-4" aria-hidden="true">
 					{#each ticks as m (m)}
 						<span
-							class="absolute -translate-x-1/2 text-[11px] text-muted tabular-nums"
+							class="absolute -translate-x-1/2 text-xs text-muted tabular-nums"
 							style:left="{x(m * 60)}%">{m === 0 ? '0' : `${m}m`}</span
 						>
 					{/each}
@@ -340,13 +340,13 @@
 			</div>
 
 			<ul
-				class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted sm:pl-12"
+				class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted sm:pl-12"
 				aria-hidden="true"
 			>
 				{#each KEY as [kind, label] (kind)}
 					<li class="flex items-center gap-1">
 						<span
-							class="flex size-4 items-center justify-center rounded bg-border/70 text-[10px] font-semibold text-text"
+							class="flex size-4 items-center justify-center rounded bg-border/70 text-xs font-medium text-text"
 							>{GLYPHS[kind]}</span
 						>
 						{label}

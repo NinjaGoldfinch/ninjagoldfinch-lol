@@ -42,9 +42,9 @@
 	const headingId = $derived(`team-${team.teamId}`);
 </script>
 
-<section aria-labelledby={headingId} class="rounded border border-border bg-surface">
+<section aria-labelledby={headingId} class="card">
 	<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border px-4 py-3">
-		<h2 id={headingId} class="font-semibold">
+		<h2 id={headingId} class="font-medium">
 			<span class={result.text}>{result.label}</span>
 			<span class="text-muted">· {team.name}</span>
 		</h2>
@@ -64,7 +64,7 @@
 						{#if ban.key}
 							<ChampionIcon patch={version} id={ban.key} name={ban.name} size={20} />
 						{:else}
-							<span class="block size-5 rounded bg-bg" title={ban.name}></span>
+							<span class="block size-5 rounded bg-raised" title={ban.name}></span>
 						{/if}
 					</li>
 				{/each}
@@ -92,7 +92,7 @@
 					<tr
 						aria-label={player.champion.name}
 						aria-current={own ? 'true' : undefined}
-						class={own ? 'bg-accent/10 shadow-[inset_3px_0_0_var(--color-accent)]' : ''}
+						class={own ? 'bg-raised shadow-[inset_3px_0_0_var(--color-text-2)]' : ''}
 					>
 						<td class="px-4 py-2">
 							<div class="flex items-center gap-2">
@@ -102,7 +102,7 @@
 									aria-label="Show {player.champion.name}'s build"
 									title="Show build"
 									class="relative block shrink-0 rounded {player.participantId === selected
-										? 'ring-2 ring-accent'
+										? 'ring-2 ring-text-2'
 										: 'hover:ring-2 hover:ring-border'}"
 								>
 									{#if player.champion.key}
@@ -113,12 +113,12 @@
 											size={36}
 										/>
 									{:else}
-										<span class="block size-9 rounded bg-bg"></span>
+										<span class="block size-9 rounded-sm bg-raised"></span>
 									{/if}
 									{#if player.champion.level !== null}
 										<span
 											title="Champion level {player.champion.level}"
-											class="absolute -right-1 -bottom-1 min-w-4 rounded-full border border-border bg-bg px-0.5 text-center text-[10px] leading-[14px] font-semibold"
+											class="absolute -right-1 -bottom-1 min-w-4 rounded-sm border border-border-strong bg-bg px-0.5 text-center font-mono text-xs font-medium"
 											><span class="sr-only">Level&nbsp;</span>{player.champion.level}</span
 										>
 									{/if}
@@ -149,7 +149,7 @@
 						</td>
 						<td class="px-2 py-2">
 							<p>{formatNumber(player.damage)}</p>
-							<div class="mt-1 h-1 w-16 rounded-full bg-bg" aria-hidden="true">
+							<div class="mt-1 h-1 w-16 rounded-full bg-raised" aria-hidden="true">
 								<div
 									class="h-1 rounded-full bg-muted"
 									style:width="{maxDamage > 0 ? (player.damage / maxDamage) * 100 : 0}%"

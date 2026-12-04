@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import RegionPicker from '#lib/components/RegionPicker.svelte';
 	import { formatAge } from '#lib/domain/age.ts';
 	import {
@@ -37,7 +38,9 @@
 		critical: 'bg-loss',
 		warning: 'bg-warn',
 		info: 'bg-muted',
-		maintenance: 'bg-accent'
+		// Scheduled: a hollow dot, the least of the four. Lavender is kept for
+		// the primary action, the logo mark and the focus ring (ADR-081).
+		maintenance: 'ring-1 ring-muted ring-inset'
 	};
 
 	/** `Incident · warning · updated 3 hours ago`, with the parts the entry has. */
@@ -50,13 +53,13 @@
 	}
 </script>
 
-<section aria-labelledby={id} class="flex flex-col rounded-lg border border-border bg-surface p-4">
-	<div class="flex items-center justify-between gap-2">
-		<h2 {id} class="text-xs font-medium tracking-wide text-muted uppercase">Server status</h2>
+<section aria-labelledby={id} class="flex flex-col card p-5">
+	<div class="flex items-center justify-between gap-3">
+		<h2 {id} class="text-base font-medium">Server status</h2>
 		<RegionPicker {region} {keep} />
 	</div>
 	{#if status === null}
-		<p class="mt-3 text-sm text-muted">Server status is unavailable right now.</p>
+		<p class="mt-4 text-muted">Server status is unavailable right now.</p>
 	{:else if allRunning(status)}
 		<div class="flex grow flex-col items-center justify-center py-6 text-center">
 			<span
@@ -65,16 +68,16 @@
 			>
 				<span class="size-3 rounded-full bg-ok"></span>
 			</span>
-			<p class="mt-3 text-sm font-medium">{statusHeadline(status)}</p>
+			<p class="mt-3 font-medium">{statusHeadline(status)}</p>
 			<p class="mt-1 text-xs text-muted">No open incidents or maintenance on {region.label}.</p>
 		</div>
 	{:else}
 		{@const worst = status.entries[0]}
-		<p class="mt-3 flex items-center gap-2">
+		<p class="mt-4 flex items-center gap-2">
 			{#if worst}
-				<span class="size-2.5 shrink-0 rounded-full {DOT[worst.tone]}" aria-hidden="true"></span>
+				<span class="size-2 shrink-0 rounded-full {DOT[worst.tone]}" aria-hidden="true"></span>
 			{/if}
-			<span class="text-sm font-medium">{statusHeadline(status)}</span>
+			<span class="text-text-2">{statusHeadline(status)}</span>
 		</p>
 		<ul
 			class="mt-3 space-y-3 border-t border-border pt-3"
@@ -82,20 +85,21 @@
 		>
 			{#each status.entries as entry (entry.key)}
 				<li class="flex gap-2">
-					<span class="mt-1.5 size-2 shrink-0 rounded-full {DOT[entry.tone]}" aria-hidden="true"
-					></span>
+					<span class="flex h-5 shrink-0 items-center" aria-hidden="true"
+						><span class="size-2 rounded-full {DOT[entry.tone]}"></span></span
+					>
 					<span class="min-w-0">
-						<span class="block text-sm font-medium">{entry.title}</span>
+						<span class="block font-medium">{entry.title}</span>
 						<span class="block text-xs text-muted">{detail(entry)}</span>
 						{#if entry.update !== null}
-							<span class="mt-1 line-clamp-3 text-xs">{entry.update}</span>
+							<span class="mt-1 line-clamp-3 text-13 text-text-2">{entry.update}</span>
 						{/if}
 					</span>
 				</li>
 			{/each}
 		</ul>
 	{/if}
-	<div class="mt-auto pt-3">
+	<div class="mt-auto pt-4">
 		{#if status !== null}
 			<p class="text-xs text-muted">
 				From Riot's status feed for {region.label}{checkedSeconds !== null
@@ -106,7 +110,8 @@
 		<a
 			href={statusPage}
 			rel="external noreferrer"
-			class="mt-2 inline-block text-sm text-accent hover:underline">Riot's status page →</a
+			class="mt-2 inline-flex items-center gap-1 text-text-2 hover:text-text"
+			>Riot's status page<ArrowUpRight /></a
 		>
 	</div>
 </section>

@@ -34,16 +34,14 @@
 
 {#if recent.length > 0}
 	<section class="mt-10" aria-labelledby="recent-searches">
-		<h2 id="recent-searches" class="text-xs font-medium tracking-wide text-muted uppercase">
-			Recent searches
-		</h2>
+		<h2 id="recent-searches" class="text-base font-medium">Recent searches</h2>
 		<ul class="mt-3 grid gap-2 sm:grid-cols-2">
 			{#each recent as r (riotIdKey(r))}
 				{@const line = details(r)}
 				<li>
 					<a
 						href={profilePath(r)}
-						class="flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 hover:border-accent"
+						class="flex items-center gap-3 card px-3 py-2 transition-colors hover:border-border-strong hover:bg-raised"
 					>
 						{#if patch && r.profileIconId !== undefined}
 							<img
@@ -53,11 +51,11 @@
 								height="36"
 								loading="lazy"
 								decoding="async"
-								class="size-9 shrink-0 rounded-full bg-bg"
+								class="size-9 shrink-0 rounded-full bg-raised"
 							/>
 						{:else}
 							<span
-								class="flex size-9 shrink-0 items-center justify-center rounded-full bg-bg text-sm text-muted"
+								class="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised text-sm text-muted"
 								aria-hidden="true">{r.gameName.charAt(0).toUpperCase()}</span
 							>
 						{/if}

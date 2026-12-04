@@ -177,7 +177,7 @@ test.describe('build popup', () => {
 		);
 		await expect(page).toHaveURL(`${MATCH}?player=NinjaGoldfinch-OCENZ&build=9#build`);
 		await expect(page.getByRole('link', { name: "Show Kai'Sa's build" })).toHaveClass(
-			/ring-accent/
+			/ring-text-2/
 		);
 
 		await page.goBack();
@@ -486,11 +486,14 @@ test('an old match URL with the wrong region still opens the match: its id names
 });
 
 // A bot laner's row has an eighth item slot, the role quest item. No profile
-// fixture has one, so a copy of the last slot stands in for it. At the widest
-// page the row holds it on one line; narrower, the items and the Details link
-// wrap together, so the link never sits on a line of its own.
+// fixture has one, so a copy of the last slot stands in for it. The items and
+// the Details link wrap together, so the link never sits on a line of its own.
+// Since UN-01's 32px page padding the match column is 768px wide at 1280px and
+// above, too narrow for eight slots on one line (ADR-081).
 for (const [width, oneLine] of [
-	[1280, true],
+	[1440, false],
+	[1280, false],
+
 	[1024, false],
 	[800, false]
 ] as const) {

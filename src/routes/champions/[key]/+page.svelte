@@ -57,27 +57,28 @@
 			: []
 	);
 	const lowStats = $derived(data.stats !== null && isLowSample(data.stats.games));
-	const heading = 'text-xs font-medium tracking-wide text-muted uppercase';
+	const heading = 'text-13 text-muted';
 </script>
 
 <svelte:head>
 	<title>{data.champion.name} · Builds and matchups</title>
 </svelte:head>
 
-<a href="/champions{query}" class="text-sm text-muted hover:text-accent">‹ All champions</a>
+<a href="/champions{query}" class="text-text-2 transition-colors hover:text-text">‹ All champions</a
+>
 
 <div class="mt-3 flex flex-wrap items-center gap-4">
 	<ChampionIcon patch={data.ddragonVersion} id={data.champion.id} name="" size={64} priority />
 	<div>
-		<h1 class="text-2xl font-semibold">{data.champion.name}</h1>
-		<p class="mt-1 text-sm text-muted">{scope}</p>
+		<h1 class="text-32 font-medium">{data.champion.name}</h1>
+		<p class="mt-1 text-text-2">{scope}</p>
 	</div>
 	{#if stats.length > 0}
 		<dl class="flex flex-wrap gap-x-6 gap-y-2 sm:ml-auto" aria-label="Rates">
 			{#each stats as [term, value] (term)}
 				<div>
 					<dt class={heading}>{term}</dt>
-					<dd class="text-lg font-semibold tabular-nums {lowStats ? 'text-muted' : ''}">
+					<dd class="font-mono text-xl font-medium tabular-nums {lowStats ? 'text-muted' : ''}">
 						{value}{#if lowStats && term === 'Games'}<LowSample />{/if}
 					</dd>
 				</div>
@@ -108,8 +109,8 @@
 	/>
 
 	<div class="grid gap-6 lg:grid-cols-2">
-		<section aria-labelledby="matchups-heading" class="rounded border border-border bg-surface">
-			<h2 id="matchups-heading" class="border-b border-border px-4 py-3 font-semibold">
+		<section aria-labelledby="matchups-heading" class="card">
+			<h2 id="matchups-heading" class="border-b border-border px-4 py-3 font-medium">
 				Matchups{#if data.matchupRole}<span class="font-normal text-muted"
 						>{` · ${roleLabel(data.matchupRole)}`}</span
 					>{/if}
@@ -139,43 +140,45 @@
 						<tbody>
 							{#each data.matchups as m (`${m.role}-${m.opponentId}`)}
 								<tr class="border-t border-border">
-									<th scope="row" class="px-4 py-1.5 text-left font-medium">
+									<th scope="row" class="px-4 py-2 text-left font-medium">
 										<span class="flex items-center gap-2">
 											{#if m.key}
 												<ChampionIcon patch={data.ddragonVersion} id={m.key} name="" size={24} />
 												<a
 													href="{championPath({ id: m.key, name: m.name })}{query}"
-													class="hover:text-accent">{m.name}</a
+													class="decoration-border-strong underline-offset-3 hover:underline"
+													>{m.name}</a
 												>
 											{:else}
-												<span class="size-6 rounded bg-bg" aria-hidden="true"></span>
+												<span class="size-6 rounded-sm bg-raised" aria-hidden="true"></span>
+
 												{m.name}
 											{/if}
 										</span>
 									</th>
 									{#if !data.matchupRole}
-										<td class="px-2 py-1.5">
+										<td class="px-2 py-2">
 											{#if m.key}<a
 													href={vsHref(m.key.toLowerCase(), m.role)}
 													title="Builds against {m.name} in this lane"
-													class="underline decoration-border underline-offset-2 hover:text-accent"
+													class="text-text-2 underline decoration-border-strong underline-offset-3 hover:text-text"
 													>{roleLabel(m.role)}</a
 												>{:else}{roleLabel(m.role)}{/if}
 										</td>
 									{/if}
 									<td
-										class="px-2 py-1.5 text-right tabular-nums {isLowSample(m.games)
+										class="px-2 py-2 text-right tabular-nums {isLowSample(m.games)
 											? 'text-muted'
 											: ''}"
 									>
 										{#if m.key && data.matchupRole}<a
 												href={vsHref(m.key.toLowerCase(), m.role)}
 												title="Builds against {m.name}"
-												class="underline decoration-border underline-offset-2 hover:text-accent"
+												class="text-text-2 underline decoration-border-strong underline-offset-3 hover:text-text"
 												>{formatRate(m.winRate)}</a
 											>{:else}{formatRate(m.winRate)}{/if}
 									</td>
-									<td class="px-4 py-1.5 text-right whitespace-nowrap text-muted tabular-nums"
+									<td class="px-4 py-2 text-right whitespace-nowrap text-muted tabular-nums"
 										>{m.games.toLocaleString('en')}{#if isLowSample(m.games)}<LowSample />{/if}</td
 									>
 								</tr>
@@ -186,8 +189,8 @@
 			{/if}
 		</section>
 
-		<section aria-labelledby="tiers-heading" class="rounded border border-border bg-surface">
-			<h2 id="tiers-heading" class="border-b border-border px-4 py-3 font-semibold">
+		<section aria-labelledby="tiers-heading" class="card">
+			<h2 id="tiers-heading" class="border-b border-border px-4 py-3 font-medium">
 				By tier{#if data.filter.rank}<span class="font-normal text-muted"
 						>{` · ${rankLabel(data.filter.rank)}`}</span
 					>{/if}
@@ -217,15 +220,11 @@
 							{#each data.tiers as t (t.tier)}
 								{@const rate = isLowSample(t.games) ? 'text-muted' : ''}
 								<tr class="border-t border-border">
-									<th scope="row" class="px-4 py-1.5 text-left font-medium">{t.label}</th>
-									<td class="px-2 py-1.5 text-right tabular-nums {rate}">{formatRate(t.winRate)}</td
-									>
-									<td class="px-2 py-1.5 text-right tabular-nums {rate}"
-										>{formatRate(t.pickRate)}</td
-									>
-									<td class="px-2 py-1.5 text-right tabular-nums {rate}">{formatRate(t.banRate)}</td
-									>
-									<td class="px-4 py-1.5 text-right whitespace-nowrap text-muted tabular-nums"
+									<th scope="row" class="px-4 py-2 text-left font-medium">{t.label}</th>
+									<td class="px-2 py-2 text-right tabular-nums {rate}">{formatRate(t.winRate)}</td>
+									<td class="px-2 py-2 text-right tabular-nums {rate}">{formatRate(t.pickRate)}</td>
+									<td class="px-2 py-2 text-right tabular-nums {rate}">{formatRate(t.banRate)}</td>
+									<td class="px-4 py-2 text-right whitespace-nowrap text-muted tabular-nums"
 										>{t.games.toLocaleString('en')}{#if rate}<LowSample />{/if}</td
 									>
 								</tr>
