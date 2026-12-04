@@ -48,8 +48,11 @@ test.describe('without JavaScript', () => {
 		await expect(main).toContainText('Updated 10 minutes ago');
 		const rank = page.getByRole('region', { name: 'Rank' });
 		await expect(rank).toContainText('Ranked Solo/Duo');
-		await expect(rank).toContainText('Emerald III 67 LP');
-		await expect(rank).toContainText('475W 464L · 51%');
+		await expect(rank).toContainText('Emerald III');
+		await expect(rank).toContainText('67 LP');
+		await expect(rank).toContainText('33 LP to Emerald II');
+		await expect(rank).toContainText('475W 464L');
+		await expect(rank).toContainText('51% win rate');
 		const matches = page.getByRole('region', { name: 'Recent matches' }).getByRole('article');
 		await expect(matches).toHaveCount(10);
 
@@ -206,7 +209,9 @@ test('a refresh counts as a view: the card shows the refreshed rank and icon', a
 	await recorded(page, 'Emerald III');
 	// The refresh fixture has another rank and icon than the plain profile.
 	await page.getByRole('button', { name: 'Refresh' }).click();
-	await expect(page.getByRole('region', { name: 'Rank' })).toContainText('Emerald II 12 LP');
+	const rank = page.getByRole('region', { name: 'Rank' });
+	await expect(rank).toContainText('Emerald II');
+	await expect(rank).toContainText('12 LP');
 	await recorded(page, 'Emerald II"');
 	await page.goto('/');
 

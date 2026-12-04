@@ -1,6 +1,6 @@
 # 0011: Images load from Riot's Data Dragon CDN and CommunityDragon
 
-The Browser loads champion, item, spell, rune and icon images straight from public CDNs; the host serves no image traffic.
+The Browser loads champion, item, spell, rune and icon images straight from public CDNs; the host serves no image traffic but the ten ranked emblems, cropped once and kept in `static/` (ADR-084).
 
 ## Context
 
