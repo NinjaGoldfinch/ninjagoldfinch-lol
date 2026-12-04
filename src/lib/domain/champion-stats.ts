@@ -286,3 +286,19 @@ export function patchLabel(patch: string | null): string {
 export function pickerPatches(shown: string | null, patches: string[]): string[] {
 	return shown && shown !== 'all' && !patches.includes(shown) ? [shown, ...patches] : patches;
 }
+
+/**
+ * `Ranked Solo/Duo across every region and tier, all patches`: the
+ * champions page's subtitle (UN-02), following its tier and patch filters.
+ */
+export function scopeSentence(rank: RankFilter | null, patch: string | null): string {
+	const where = rank ? `every region, ${rankLabel(rank)}` : 'every region and tier';
+	const when = patch === 'all' ? 'all patches' : patch ? `patch ${patch}` : 'the newest patch';
+	return `Ranked Solo/Duo across ${where}, ${when}`;
+}
+
+/** `173 champions · sorted by pick rate`: the line beside the champions page's title (UN-02). */
+export function tableMeta(count: number, sort: ChampionSort): string {
+	const column = { win: 'win rate', pick: 'pick rate', ban: 'ban rate' }[sort];
+	return `${count.toLocaleString('en-US')} ${count === 1 ? 'champion' : 'champions'} · sorted by ${column}`;
+}

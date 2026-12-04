@@ -42,16 +42,16 @@
 	});
 </script>
 
-<header class="flex flex-wrap items-center gap-4">
+<header class="flex flex-wrap items-center gap-5 pt-2">
 	{#if summoner}
 		<img
 			src={profileIconUrl(patch, summoner.profileIconId)}
 			alt=""
-			width="64"
-			height="64"
+			width="72"
+			height="72"
 			fetchpriority="high"
 			decoding="async"
-			class="rounded-lg bg-surface"
+			class="size-18 rounded-lg bg-surface ring-1 ring-border-strong"
 		/>
 	{/if}
 	<div class="min-w-0 flex-1">
@@ -62,9 +62,15 @@
 			{[regionLabel, summoner && `Level ${summoner.summonerLevel}`].filter(Boolean).join(' · ')}
 		</p>
 	</div>
-	<div
-		class="flex w-full flex-row-reverse items-center justify-between gap-2 sm:w-auto sm:flex-col sm:items-end sm:gap-1"
-	>
+	<div class="flex w-full items-center justify-between gap-4 sm:w-auto">
+		<p class="text-xs text-muted">
+			{[
+				fetchedAgeSeconds !== null && `Updated ${formatAge(fetchedAgeSeconds)}`,
+				remaining > 0 && `Refresh available in ${remaining}s`
+			]
+				.filter(Boolean)
+				.join(' · ')}
+		</p>
 		<!-- POST, so crawlers never spend Riot quota; works without JavaScript. -->
 		<form
 			method="POST"
@@ -77,13 +83,5 @@
 				<RefreshCw />Refresh
 			</button>
 		</form>
-		<p class="text-xs text-muted">
-			{[
-				fetchedAgeSeconds !== null && `Updated ${formatAge(fetchedAgeSeconds)}`,
-				remaining > 0 && `Refresh available in ${remaining}s`
-			]
-				.filter(Boolean)
-				.join(' · ')}
-		</p>
 	</div>
 </header>

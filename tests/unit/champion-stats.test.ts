@@ -15,6 +15,8 @@ import {
 	rankLabel,
 	rateScope,
 	patchLabel,
+	scopeSentence,
+	tableMeta,
 	patchOptions,
 	pickerPatches,
 	analyticsQuery,
@@ -380,5 +382,25 @@ describe('LANES', () => {
 			BOTTOM: 'Bot',
 			UTILITY: 'Support'
 		});
+	});
+});
+
+describe('scopeSentence and tableMeta', () => {
+	it("says what the champions page's rows count, after its filters", () => {
+		expect(scopeSentence(null, 'all')).toBe(
+			'Ranked Solo/Duo across every region and tier, all patches'
+		);
+		expect(scopeSentence({ tier: 'diamond', andAbove: true }, '16.23')).toBe(
+			'Ranked Solo/Duo across every region, Diamond+, patch 16.23'
+		);
+		expect(scopeSentence({ tier: 'master', andAbove: false }, null)).toBe(
+			'Ranked Solo/Duo across every region, Master, the newest patch'
+		);
+	});
+
+	it('counts the rows and names the sort', () => {
+		expect(tableMeta(173, 'pick')).toBe('173 champions · sorted by pick rate');
+		expect(tableMeta(1, 'win')).toBe('1 champion · sorted by win rate');
+		expect(tableMeta(1200, 'ban')).toBe('1,200 champions · sorted by ban rate');
 	});
 });

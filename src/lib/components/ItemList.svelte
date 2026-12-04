@@ -10,12 +10,14 @@
 	}: Pick<MatchRow, 'items' | 'roleBoundItem'> & { version: string; size?: number } = $props();
 
 	const slots = $derived(itemSlots({ items, roleBoundItem }));
+	const TRINKET_SLOT = 6;
 </script>
 
 <ul class="flex shrink-0 gap-1" aria-label="Items">
 	<!-- Inventory packed left, then the trinket, then the role quest slot. -->
 	{#each slots as item, i (i)}
-		<li>
+		<!-- The trinket, the seventh slot, stands 4px further off (UN-02). -->
+		<li class={i === TRINKET_SLOT ? 'ml-1' : undefined}>
 			{#if item}
 				<img
 					src={itemIconUrl(version, item.id)}

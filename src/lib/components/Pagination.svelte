@@ -6,12 +6,14 @@
 	const link = 'btn btn-secondary';
 </script>
 
-<nav aria-label="Match pages" class="mt-4 flex items-center gap-3">
-	{#if filter.page > 1}
-		<a class={link} href="{path}{filterQuery({ ...filter, page: filter.page - 1 })}">Newer</a>
-	{/if}
-	<span class="text-xs text-muted">Page {filter.page}</span>
-
+<!-- The page and the way back on the left, the way on at the right (UN-02). -->
+<nav aria-label="Match pages" class="mt-4 flex items-center justify-between gap-3">
+	<span class="flex items-center gap-3">
+		{#if filter.page > 1}
+			<a class={link} href="{path}{filterQuery({ ...filter, page: filter.page - 1 })}">Newer</a>
+		{/if}
+		<span class="text-xs text-muted">Page {filter.page}</span>
+	</span>
 	{#if hasMore && filter.page < MAX_PAGE}
 		<a class={link} href="{path}{filterQuery({ ...filter, page: filter.page + 1 })}">Older</a>
 	{/if}

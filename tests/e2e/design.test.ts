@@ -63,7 +63,9 @@ test('the fonts are served by the site itself', async ({ page }) => {
 	for (const url of fonts) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
 });
 
-test('lavender is only on the logo mark and the Search button', async ({ page }) => {
+test('lavender is only on the logo mark, the Search button and the win-rate bars', async ({
+	page
+}) => {
 	for (const path of PAGES) {
 		await page.goto(path);
 		const found = await page.evaluate((accent) => {
@@ -84,7 +86,9 @@ test('lavender is only on the logo mark and the Search button', async ({ page })
 				(el.getAttribute('aria-hidden') === 'true' &&
 					el.parentElement?.matches('header a[href="/"]')) ||
 				// The primary action.
-				(el.tagName === 'BUTTON' && el.textContent?.trim() === 'Search');
+				(el.tagName === 'BUTTON' && el.textContent?.trim() === 'Search') ||
+				// The win-rate bars' line at 50 %, and its key in their caption (UN-02).
+				el.closest('[data-win-rate-bar], [data-win-rate-key]') !== null;
 			return [...document.querySelectorAll('*')].flatMap((el) => {
 				if (allowed(el)) return [];
 				const style = getComputedStyle(el);
@@ -131,5 +135,85 @@ test('no page scrolls sideways at 390px', async ({ page }) => {
 		await page.goto(path);
 		const width = await page.evaluate(() => document.documentElement.scrollWidth);
 		expect(width, path).toBeLessThanOrEqual(390);
+	}
+});
+
+// UN-02, the brief's phase 2.
+
+test('a win-rate bar grows from the middle, clamps at 46 and 54, and keeps its line at 50', async ({
+	page
+}) => {
+	await page.goto('/champions');
+	const bars = await page.locator('main tbody tr').evaluateAll((rows) =>
+		rows.map((row) => {
+			const track = row.querySelector('[data-win-rate-bar]');
+			const fill = track?.firstElementChild;
+			const mark = track?.lastElementChild;
+			if (!track || !(fill instanceof HTMLElement) || !(mark instanceof HTMLElement)) return null;
+			const t = track.getBoundingClientRect();
+			const f = fill.getBoundingClientRect();
+			const m = mark.getBoundingClientRect();
+			return {
+				value: Number(track.nextElementSibling?.textContent?.replace('%', '')),
+				track: [t.width, t.height],
+				fill: { left: f.left - t.left, right: t.right - f.right, width: f.width },
+				mark: { centre: m.left + m.width / 2 - t.left, top: m.top - t.top, height: m.height },
+				colour: getComputedStyle(mark).backgroundColor
+			};
+		})
+	);
+	expect(bars.length).toBeGreaterThan(100);
+	for (const bar of bars) {
+		if (!bar) throw new Error('a row without a bar');
+		expect(bar.track).toEqual([160, 6]);
+		expect(bar.mark).toEqual({ centre: 80, top: -4, height: 14 });
+		expect(bar.colour).toBe(ACCENT);
+		// The value shown is rounded to 0.1, up to a pixel of bar.
+		const width = (Math.min(Math.abs(bar.value - 50) / 4, 1) * 160) / 2;
+		expect(Math.abs(bar.fill.width - width), String(bar.value)).toBeLessThan(1.5);
+		// Above 50 it starts at the middle and grows right; below, it ends there.
+		const origin = bar.value >= 50 ? bar.fill.left : bar.fill.right;
+		expect(Math.abs(origin - 80), String(bar.value)).toBeLessThan(1.5);
+	}
+	await expect(page.getByRole('main')).toContainText(
+		'Bars run from 46% to 54% win rate, the lavender line marks 50%'
+	);
+});
+
+test("rows are the brief's heights: 44px on the front page, 40px on /champions, 88px a match", async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const heights = (selector: string) =>
+		page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+	await page.goto('/');
+	for (const h of await heights('main tbody tr')) expect(h).toBe(44);
+	await page.goto('/champions');
+	for (const h of await heights('main tbody tr')) expect(h).toBe(40);
+	await page.goto('/summoner/NinjaGoldfinch-OCENZ');
+	const matches = await heights('main article');
+	expect(matches.length).toBe(10);
+	for (const h of matches) expect(h).toBe(88);
+});
+
+test("/champions' header row stays at the top of the window as the table scrolls", async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/champions');
+	await page.evaluate(() => window.scrollTo(0, 2000));
+	const top = await page.locator('main thead').evaluate((el) => el.getBoundingClientRect().top);
+	expect(top).toBe(0);
+});
+
+test('one search box at a time: the hero on the front page, the header elsewhere', async ({
+	page
+}) => {
+	await page.goto('/');
+	await expect(page.getByRole('search')).toHaveCount(1);
+	await expect(page.getByRole('main').getByRole('search')).toHaveCount(1);
+	for (const path of ['/champions', '/summoner/NinjaGoldfinch-OCENZ', '/about']) {
+		await page.goto(path);
+		await expect(page.getByRole('banner').getByRole('search'), path).toHaveCount(1);
 	}
 });

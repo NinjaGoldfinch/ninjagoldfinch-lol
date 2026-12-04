@@ -20,13 +20,13 @@ import {
 	parseFrontCard,
 	parseStatus,
 	pickRegion,
-	rateBar,
 	regionFields,
 	riotStatusUrl,
 	statusHeadline,
 	statusView,
 	topChampions,
-	winRateBar,
+	winRateCaption,
+	winRateSpan,
 	type PlatformStatus
 } from '#lib/domain/front-page.ts';
 import { REGIONS, findRegion } from '#lib/domain/regions.ts';
@@ -262,9 +262,9 @@ describe.each(['all', 'newest'] as const)(
 
 describe("the card's words", () => {
 	it('names its sort', () => {
-		expect(cardHeading('win')).toBe('Top win rate');
-		expect(cardHeading('pick')).toBe('Top pick rate');
-		expect(cardHeading('ban')).toBe('Top ban rate');
+		expect(cardHeading('win')).toBe('Highest win rate in Ranked Solo');
+		expect(cardHeading('pick')).toBe('Highest pick rate in Ranked Solo');
+		expect(cardHeading('ban')).toBe('Highest ban rate in Ranked Solo');
 	});
 
 	it('says what the rows count, with the patch riot-proxy named', () => {
@@ -275,36 +275,36 @@ describe("the card's words", () => {
 	});
 });
 
-describe('rateBar', () => {
-	const top = [
-		row('A', 900, 0.6, 0.2, 0.4),
-		row('B', 900, 0.525, 0.05, 0.1),
-		row('C', 900, 0.5, null, null)
-	];
-
-	it('puts win rates on the fixed scale', () => {
-		expect(rateBar(top[1], 'win', top)).toBe(50);
+describe('winRateSpan', () => {
+	it('grows from the middle: right above 50 %, left below', () => {
+		expect(winRateSpan(52)).toEqual({ side: 'up', width: 25 });
+		expect(winRateSpan(48)).toEqual({ side: 'down', width: 25 });
+		expect(winRateSpan(52.6).width).toBeCloseTo(32.5);
 	});
 
-	it("measures pick and ban rates against the card's highest", () => {
-		expect(rateBar(top[0], 'pick', top)).toBe(100);
-		expect(rateBar(top[1], 'pick', top)).toBe(25);
-		expect(rateBar(top[1], 'ban', top)).toBe(25);
-		expect(rateBar(top[2], 'ban', top)).toBe(0);
-		expect(rateBar(top[2], 'ban', [top[2]])).toBe(0);
+	it('has no width at 50 %, or for a value that is not a number', () => {
+		expect(winRateSpan(50)).toEqual({ side: 'up', width: 0 });
+		expect(winRateSpan(Number.NaN)).toEqual({ side: 'up', width: 0 });
+	});
+
+	it('stops at the end of the track, 46 % and 54 % by default', () => {
+		expect(winRateSpan(54)).toEqual({ side: 'up', width: 50 });
+		expect(winRateSpan(61)).toEqual({ side: 'up', width: 50 });
+		expect(winRateSpan(40)).toEqual({ side: 'down', width: 50 });
+	});
+
+	it('takes another spread', () => {
+		expect(winRateSpan(52, 2)).toEqual({ side: 'up', width: 50 });
+		expect(winRateSpan(51, 8).width).toBeCloseTo(6.25);
 	});
 });
 
-describe('winRateBar', () => {
-	it('runs from 0 at 45 % to 100 at 60 %, in whole percent', () => {
-		expect(winRateBar(0.45)).toBe(0);
-		expect(winRateBar(0.525)).toBe(50);
-		expect(winRateBar(0.6)).toBe(100);
-	});
-
-	it('stays within the bar', () => {
-		expect(winRateBar(0.3)).toBe(0);
-		expect(winRateBar(0.9)).toBe(100);
+describe('winRateCaption', () => {
+	it("names the bars' ends", () => {
+		expect(winRateCaption()).toBe('Bars run from 46% to 54% win rate, the lavender line marks 50%');
+		expect(winRateCaption(5)).toBe(
+			'Bars run from 45% to 55% win rate, the lavender line marks 50%'
+		);
 	});
 });
 
@@ -687,7 +687,8 @@ describe('statusView', () => {
 			['Incident-id-1', 'info'],
 			['Maintenance-id-2', 'maintenance']
 		]);
-		expect(statusHeadline(status)).toBe('1 incident · 2 maintenances');
+		// One maintenance with no state, one scheduled: neither is said to be under way.
+		expect(statusHeadline(status)).toBe('1 incident · 1 maintenance · 1 scheduled maintenance');
 	});
 
 	it('keys an incident and a maintenance with the same id apart', () => {
@@ -724,9 +725,24 @@ describe('allRunning and statusHeadline', () => {
 	it('counts what is open', () => {
 		const kr = view(fixtureBody('/v1/lol/status/kr'));
 		expect(allRunning(kr)).toBe(false);
-		expect(statusHeadline(kr)).toBe('2 incidents · 1 maintenance');
+		// The KR fixture's maintenance is scheduled, not under way.
+		expect(statusHeadline(kr)).toBe('2 incidents · 1 scheduled maintenance');
 		expect(statusHeadline(view({ incidents: [{}], maintenances: [] }))).toBe('1 incident');
 		expect(statusHeadline(view({ incidents: [], maintenances: [{}, {}] }))).toBe('2 maintenances');
+	});
+
+	it('says a maintenance is in progress only when Riot does (UN-02)', () => {
+		const states = (...s: (string | undefined)[]) =>
+			view({
+				incidents: [],
+				maintenances: s.map((maintenance_status) => ({ maintenance_status }))
+			});
+		expect(statusHeadline(states('in_progress'))).toBe('1 maintenance in progress');
+		expect(statusHeadline(states('in_progress', 'in_progress', 'scheduled'))).toBe(
+			'2 maintenances in progress · 1 scheduled maintenance'
+		);
+		expect(statusHeadline(states('scheduled', 'scheduled'))).toBe('2 scheduled maintenances');
+		expect(statusHeadline(states('paused', undefined))).toBe('2 maintenances');
 	});
 });
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Segmented from '#lib/components/Segmented.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { withPick, type VsPick } from '#lib/domain/champion-page.ts';
 	import {
@@ -23,7 +24,8 @@
 		shownPatch,
 		patches,
 		sort = DEFAULT_SORT,
-		vs = null
+		vs = null,
+		version = null
 	}: {
 		/** The page the links and the form go to. */
 		path: string;
@@ -34,9 +36,23 @@
 		sort?: ChampionSort;
 		/** A champion page's lane opponent, kept by every control; a role tab drops its lane. */
 		vs?: VsPick | null;
+		/** The Data Dragon version the role icons follow; none without it. */
+		version?: string | null;
 	} = $props();
 
-	const roleTabs = [{ slug: null, label: 'All roles' }, ...ROLES];
+	const roleTabs = [{ slug: null, label: 'All roles', proxy: undefined }, ...ROLES];
+	const roleItems = $derived(
+		roleTabs.map((tab) => ({
+			key: tab.label,
+			href: `${path}${withPick(
+				championQuery({ ...filter, role: tab.slug }, sort),
+				vs && { slug: vs.slug, lane: null }
+			)}`,
+			label: tab.label,
+			current: filter.role === tab.slug,
+			position: tab.proxy
+		}))
+	);
 	const options = $derived(pickerPatches(shownPatch, patches));
 	const rank = $derived(filter.rank ? rankValue(filter.rank) : '');
 
@@ -44,25 +60,8 @@
 		event.currentTarget.form?.requestSubmit();
 </script>
 
-<div class="flex flex-wrap items-center justify-between gap-3">
-	<nav aria-label="Role">
-		<ul class="flex flex-wrap gap-1">
-			{#each roleTabs as tab (tab.label)}
-				{@const current = filter.role === tab.slug}
-				<li>
-					<a
-						href="{path}{withPick(
-							championQuery({ ...filter, role: tab.slug }, sort),
-							vs && { slug: vs.slug, lane: null }
-						)}"
-						aria-current={current ? 'page' : undefined}
-						class="flex h-8 items-center rounded-md px-3 {current ? 'raised-ring' : 'chip'}"
-						>{tab.label}</a
-					>
-				</li>
-			{/each}
-		</ul>
-	</nav>
+<div class="flex flex-wrap items-center justify-between gap-2">
+	<Segmented label="Role" items={roleItems} {version} />
 
 	<!-- GET, so every view has its own URL; the role and sort are kept. -->
 	<form
