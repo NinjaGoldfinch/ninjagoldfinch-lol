@@ -1,16 +1,35 @@
 @import 'tailwindcss';
 
-/* Design tokens. Dark theme only for v1. Use these through Tailwind
-   utilities (bg-surface, text-muted, ...); no colour literals elsewhere. */
+/* Design tokens. Dark theme only. Use these through Tailwind utilities
+   (bg-surface, text-muted, ...); no colour literals elsewhere. Values from the
+   unslop brief, docs/design/unslop/site.css (UN-01, ADR-081). */
 @theme {
+	--font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
 	--color-bg: oklch(0.17 0.01 260);
-	--color-surface: oklch(0.22 0.012 260);
-	--color-border: oklch(0.32 0.012 260);
+	/* Cards. */
+	--color-surface: oklch(0.2 0.011 260);
+	/* Active segments, inputs' and empty slots' fill, hovers. */
+	--color-raised: oklch(0.24 0.012 260);
+	/* Hairlines: cards, row dividers, table lines. */
+	--color-border: color-mix(in oklab, var(--color-text) 9%, transparent);
+	/* Inputs, selects, secondary buttons, the active filter's ring. */
+	--color-border-strong: color-mix(in oklab, var(--color-text) 14%, transparent);
 	--color-text: oklch(0.93 0.005 260);
-	--color-muted: oklch(0.7 0.01 260);
+	/* Secondary text and table values. */
+	--color-text-2: oklch(0.78 0.01 260);
+	/* Labels, meta and captions only. */
+	--color-muted: oklch(0.66 0.012 260);
+	/* Lavender, only where it means something: the primary action, the logo
+	   mark and the focus ring. */
 	--color-accent: oklch(0.79 0.12 302);
-	--color-win: oklch(0.72 0.13 240);
-	--color-loss: oklch(0.66 0.17 25);
+	--color-accent-hover: oklch(0.83 0.11 302);
+	/* Text on lavender. */
+	--color-accent-ink: oklch(0.2 0.04 302);
+	/* Nudged toward teal, so a win never blurs into the lavender. */
+	--color-win: oklch(0.74 0.1 218);
+	--color-loss: oklch(0.67 0.15 22);
 	/* A healthy state (server status): green, not the win blue. */
 	--color-ok: oklch(0.76 0.15 150);
 	/* Degraded but not down (a warning incident, a maintenance under way): amber. */
@@ -18,19 +37,96 @@
 	/* The map sides, for the timeline chart: Blue and Red, not win and loss. */
 	--color-team-blue: oklch(0.7 0.12 245);
 	--color-team-red: oklch(0.66 0.16 20);
+
+	/* `rounded` stays 4px (item, spell and rune icons). */
+	--radius-sm: 6px; /* champion icons, tags */
+	--radius-md: 8px; /* controls: buttons, inputs, selects, rows */
+	--radius-lg: 12px; /* cards */
+
+	/* The type scale's sizes that Tailwind lacks. 12/16 (xs), 14/20 (sm, the
+	   body), 16/24 (base), 20/28 (xl) and 24/32 (2xl) are Tailwind's own. */
+	--text-13: 13px;
+	--text-13--line-height: 20px;
+	--text-15: 15px;
+	--text-15--line-height: 20px;
+	--text-32: 32px;
+	--text-32--line-height: 40px;
+	/* The front page's H1 only. */
+	--text-44: 44px;
+	--text-44--line-height: 48px;
+	--text-44--letter-spacing: -0.02em;
+
+	/* Hovers change colour and background only, over 150ms. */
+	--default-transition-duration: 150ms;
+	--default-transition-timing-function: var(--ease);
 }
 
 @layer base {
+	:root {
+		--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
 	html {
 		color-scheme: dark;
 	}
 
 	body {
-		@apply bg-bg text-text;
+		@apply bg-bg font-sans text-sm text-text antialiased;
+	}
+
+	/* One focus ring for everything focusable, from the keyboard only. Its
+	   colour is every element's outline colour, so a colour transition never
+	   fades it in. */
+	*,
+	::before,
+	::after {
+		outline-color: var(--color-accent);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
 	}
 
 	/* The page behind an open popup (the match page's build) stays put. */
 	html:has(dialog:modal) {
 		overflow: hidden;
 	}
+}
+
+/* An input or select: strong border on the card colour. */
+@utility control {
+	@apply rounded-md border border-border-strong bg-surface text-text transition-colors placeholder:text-muted;
+}
+
+/* The raised, ringed look of what is selected: the active filter, the current
+   nav link, a secondary button. No lavender. */
+@utility raised-ring {
+	@apply bg-raised text-text shadow-[inset_0_0_0_1px_var(--color-border-strong),inset_0_1px_0_rgb(255_255_255/0.06)];
+}
+
+@utility btn {
+	@apply inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-[color,background-color,scale] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+}
+
+/* The one primary action on a page: lavender. */
+@utility btn-primary {
+	@apply bg-accent text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] hover:bg-accent-hover;
+}
+
+@utility btn-secondary {
+	@apply raised-ring;
+}
+
+@utility btn-ghost {
+	@apply bg-transparent text-text-2 hover:bg-raised hover:text-text;
+}
+
+/* A filter chip or nav link that is not selected. */
+@utility chip {
+	@apply rounded-md text-text-2 transition-colors hover:bg-raised hover:text-text;
+}
+
+@utility card {
+	@apply rounded-lg border border-border bg-surface;
 }

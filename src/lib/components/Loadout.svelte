@@ -26,10 +26,10 @@
 				height={size}
 				loading="lazy"
 				decoding="async"
-				class="rounded-sm"
+				class="rounded"
 			/>
 		{:else}
-			<span class="rounded-sm bg-bg" style:width="{size}px" style:height="{size}px"></span>
+			<span class="rounded bg-raised" style:width="{size}px" style:height="{size}px"></span>
 		{/if}
 	{/each}
 </div>
@@ -43,10 +43,10 @@
 			height={size}
 			loading="lazy"
 			decoding="async"
-			class="rounded-full bg-bg"
+			class="rounded-full bg-raised"
 		/>
 	{:else}
-		<span class="rounded-full bg-bg" style:width="{size}px" style:height="{size}px"></span>
+		<span class="rounded-full bg-raised" style:width="{size}px" style:height="{size}px"></span>
 	{/if}
 	{#if runes.secondary}
 		<img

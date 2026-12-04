@@ -31,12 +31,12 @@
 		height={size}
 		loading="lazy"
 		decoding="async"
-		class={bare ? 'rounded-sm' : 'rounded-sm bg-bg'}
+		class={bare ? 'rounded' : 'rounded bg-raised'}
 	/>
 	{#if count > 1}
 		<span
 			aria-hidden="true"
-			class="absolute -right-1 -bottom-1 min-w-4 rounded-full border border-border bg-bg px-0.5 text-center text-[10px] leading-[14px] font-semibold"
+			class="absolute -right-1 -bottom-1 min-w-4 rounded-sm border border-border-strong bg-bg px-0.5 text-center font-mono text-xs font-medium"
 			>{count}</span
 		>
 	{/if}

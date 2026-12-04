@@ -12,12 +12,21 @@ test('every page has the search form and the Riot legal notice', async ({ page }
 	await expect(page.locator('footer')).toContainText(LEGAL);
 });
 
-test('the accent is light purple', async ({ page }) => {
+test('the accent is light purple, on the logo mark and the Search button', async ({ page }) => {
 	await page.goto('/');
 	const name = page.getByRole('banner').getByRole('link', { name: 'ninjagoldfinch.lol' });
-	const button = page.getByRole('banner').getByRole('button', { name: 'Search' });
-	await expect(name).toHaveCSS('color', 'oklch(0.79 0.12 302)');
+	// The wordmark is text-coloured, with `.lol` muted; the diamond beside it is the lavender (UN-01).
+	await expect(name).toHaveCSS('color', 'oklch(0.93 0.005 260)');
+	await expect(name.locator('[aria-hidden="true"]')).toHaveCSS(
+		'background-color',
+		'oklch(0.79 0.12 302)'
+	);
+	await expect(name.getByText('.lol')).toHaveCSS('color', 'oklch(0.66 0.012 260)');
+	const button = page.getByRole('main').getByRole('button', { name: 'Search' });
 	await expect(button).toHaveCSS('background-color', 'oklch(0.79 0.12 302)');
+	await expect(button).toHaveCSS('color', 'oklch(0.2 0.04 302)');
+	// The header's search submits on Enter and has no button of its own.
+	await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0);
 });
 
 test('the site icon is the lavender N on deep purple, not the Svelte default', async ({

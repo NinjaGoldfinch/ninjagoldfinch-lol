@@ -1,0 +1,135 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// UN-01, the unslop brief's phase 1 (docs/design/unslop/BRIEF.md, ADR-081):
+// what the brief's "done when" asks of every page, checked on the rendered
+// page rather than its classes. Without JavaScript, so the server's HTML and
+// its <noscript> controls are what is checked.
+test.use({ javaScriptEnabled: false });
+
+const ACCENT = 'oklch(0.79 0.12 302)';
+
+const PAGES = [
+	'/',
+	'/champions',
+	'/summoner/NinjaGoldfinch-OCENZ',
+	'/champions/ahri',
+	'/match/OC1_712351051',
+	'/about',
+	'/search'
+];
+
+/** Every element with text of its own: its weight, size and family, and a short label. */
+function textStyles(page: Page) {
+	return page.evaluate(() =>
+		[...document.body.querySelectorAll('*')]
+			.filter((el) =>
+				[...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())
+			)
+			.map((el) => {
+				const style = getComputedStyle(el);
+				return {
+					what: `<${el.tagName.toLowerCase()}> ${el.textContent?.trim().slice(0, 40)}`,
+					weight: Number(style.fontWeight),
+					size: parseFloat(style.fontSize),
+					family: style.fontFamily
+				};
+			})
+	);
+}
+
+test('every page sets its text in IBM Plex, at weight 500 at most and 12px at least', async ({
+	page
+}) => {
+	for (const path of PAGES) {
+		await page.goto(path);
+		const styles = await textStyles(page);
+		expect(styles.length, path).toBeGreaterThan(10);
+		for (const s of styles) {
+			expect(s.weight, `${path} ${s.what}`).toBeLessThanOrEqual(500);
+			expect(s.size, `${path} ${s.what}`).toBeGreaterThanOrEqual(12);
+			expect(s.family, `${path} ${s.what}`).toMatch(/^"IBM Plex (Sans|Mono)"/);
+		}
+	}
+});
+
+test('the fonts are served by the site itself', async ({ page }) => {
+	const fonts: string[] = [];
+	page.on('requestfinished', (request) => {
+		if (request.resourceType() === 'font') fonts.push(request.url());
+	});
+	await page.goto('/');
+	await page.evaluate(() => document.fonts.ready);
+	expect(fonts.length).toBeGreaterThan(0);
+	for (const url of fonts) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
+});
+
+test('lavender is only on the logo mark and the Search button', async ({ page }) => {
+	for (const path of PAGES) {
+		await page.goto(path);
+		const found = await page.evaluate((accent) => {
+			const props = [
+				'color',
+				'background-color',
+				'border-top-color',
+				'border-right-color',
+				'border-bottom-color',
+				'border-left-color',
+				'box-shadow',
+				'text-decoration-color',
+				'fill',
+				'stroke'
+			];
+			const allowed = (el: Element) =>
+				// The logo mark: the diamond in the header's home link.
+				(el.getAttribute('aria-hidden') === 'true' &&
+					el.parentElement?.matches('header a[href="/"]')) ||
+				// The primary action.
+				(el.tagName === 'BUTTON' && el.textContent?.trim() === 'Search');
+			return [...document.querySelectorAll('*')].flatMap((el) => {
+				if (allowed(el)) return [];
+				const style = getComputedStyle(el);
+				return props
+					.filter((p) => style.getPropertyValue(p).includes(accent))
+					.map((p) => `<${el.tagName.toLowerCase()} class="${el.getAttribute('class')}"> ${p}`);
+			});
+		}, ACCENT);
+		expect(found, path).toEqual([]);
+	}
+});
+
+test('every control the keyboard reaches shows the lavender focus ring', async ({ page }) => {
+	for (const path of ['/', '/champions', '/summoner/NinjaGoldfinch-OCENZ']) {
+		await page.goto(path);
+		const kinds = new Set<string>();
+		for (let i = 0; i < 30; i++) {
+			await page.keyboard.press('Tab');
+			const focused = await page.evaluate(() => {
+				const el = document.activeElement;
+				if (!el || el === document.body) return null;
+				const style = getComputedStyle(el);
+				return {
+					what: `<${el.tagName.toLowerCase()}> ${el.textContent?.trim().slice(0, 30) || el.getAttribute('name')}`,
+					tag: el.tagName.toLowerCase(),
+					outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
+					offset: style.outlineOffset
+				};
+			});
+			if (!focused) break;
+			kinds.add(focused.tag);
+			expect(focused.outline, `${path} ${focused.what}`).toBe(`solid 2px ${ACCENT}`);
+			expect(focused.offset, `${path} ${focused.what}`).toBe('2px');
+		}
+		// The header's input and the page's links at least; selects where the page has them.
+		expect([...kinds], path).toEqual(expect.arrayContaining(['input', 'a']));
+		if (path !== '/') expect([...kinds], path).toContain('select');
+	}
+});
+
+test('no page scrolls sideways at 390px', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	for (const path of ['/', '/champions', '/summoner/NinjaGoldfinch-OCENZ']) {
+		await page.goto(path);
+		const width = await page.evaluate(() => document.documentElement.scrollWidth);
+		expect(width, path).toBeLessThanOrEqual(390);
+	}
+});

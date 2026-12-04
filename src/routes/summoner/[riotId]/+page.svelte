@@ -61,13 +61,13 @@
 <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
 	<aside class="flex flex-col gap-8">
 		<section aria-labelledby="ranks">
-			<h2 id="ranks" class="text-sm font-medium tracking-wide text-muted uppercase">Rank</h2>
+			<h2 id="ranks" class="text-base font-medium">Rank</h2>
 			{#if ranks === null}
 				<p class="mt-2 text-muted">Rank is unavailable right now.</p>
 			{:else if ranks.length === 0}
 				<p class="mt-2 text-muted">Unranked.</p>
 			{:else}
-				<div class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+				<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
 					{#each ranks as rank (rank.queue)}
 						<RankBadge {rank} />
 					{/each}
@@ -82,9 +82,7 @@
 
 	<section class="min-w-0" aria-labelledby="matches">
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			<h2 id="matches" class="text-sm font-medium tracking-wide text-muted uppercase">
-				Recent matches
-			</h2>
+			<h2 id="matches" class="text-base font-medium">Recent matches</h2>
 			<MatchFilters
 				filter={profile.filter}
 				queues={profile.queueOptions}
@@ -92,12 +90,12 @@
 			/>
 		</div>
 		{#if profile.matches === null}
-			<div role="status" class="mt-2 rounded border border-border bg-surface px-4 py-3">
+			<div role="status" class="mt-3 card px-5 py-4">
 				<p class="font-medium">Match history: {matchesError?.title}</p>
-				<p class="mt-1 text-sm text-muted">{matchesError?.detail}</p>
+				<p class="mt-1 text-text-2">{matchesError?.detail}</p>
 			</div>
 		{:else}
-			<ul class="mt-2 space-y-2">
+			<ul class="mt-3 space-y-2">
 				{#each profile.matches as match (match.matchId)}
 					<li>
 						<MatchRow {match} patch={profile.patch} player={profile.riotId} />

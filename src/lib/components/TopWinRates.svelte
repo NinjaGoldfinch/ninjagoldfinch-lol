@@ -1,5 +1,8 @@
 <script lang="ts">
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ChampionIcon from '#lib/components/ChampionIcon.svelte';
+	import Select from '#lib/components/Select.svelte';
 	import { championPath } from '#lib/domain/champion-search.ts';
 	import {
 		RANK_OPTIONS,
@@ -71,26 +74,27 @@
 		...cardFields({ ...card, filter: { ...card.filter, rank: null } })
 	]);
 
+	/** A filter chip; the selected one raised and ringed, never lavender (UN-01). */
 	const tab = (current: boolean) =>
-		`block rounded border px-2 py-0.5 text-xs ${
-			current ? 'border-accent bg-accent text-bg' : 'border-border bg-bg hover:text-accent'
-		}`;
+		`flex h-7 items-center rounded-md px-3 ${current ? 'raised-ring' : 'chip'}`;
 
 	const submit = (event: Event & { currentTarget: HTMLSelectElement }) =>
 		event.currentTarget.form?.requestSubmit();
 </script>
 
-<section aria-labelledby={id} class="flex flex-col rounded-lg border border-border bg-surface p-4">
-	<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-		<h2 {id} class="text-xs font-medium tracking-wide text-muted uppercase">
+<section aria-labelledby={id} class="flex flex-col card p-5">
+	<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+		<h2 {id} class="text-base font-medium">
 			{heading} · Ranked Solo
 		</h2>
 		{#if top}
-			<span class="text-[11px] text-muted">{scope} · min. {formatCount(top.minGames)} games</span>
+			<span class="font-mono text-xs text-muted"
+				>{scope} · min. {formatCount(top.minGames)} games</span
+			>
 		{/if}
 	</div>
 
-	<div class="mt-3 flex flex-wrap items-center gap-2">
+	<div class="mt-4 flex flex-wrap items-center gap-2">
 		<nav aria-label="Patch">
 			<ul class="flex gap-1">
 				{#each patchTabs as option (option.label)}
@@ -134,11 +138,7 @@
 			{/each}
 			<label>
 				<span class="sr-only">Tier</span>
-				<select
-					name="rank"
-					onchange={submit}
-					class="h-6 rounded border border-border bg-bg px-1.5 text-xs text-muted focus:border-accent focus:outline-none"
-				>
+				<Select name="rank" onchange={submit}>
 					<option value="" selected={rank === ''}>All tiers</option>
 					{#each [{ label: 'Tier and above', ranks: RANK_OPTIONS.ranges }, { label: 'One tier', ranks: RANK_OPTIONS.tiers }] as group (group.label)}
 						<optgroup label={group.label}>
@@ -149,49 +149,49 @@
 							{/each}
 						</optgroup>
 					{/each}
-				</select>
+				</Select>
 			</label>
 			<noscript>
-				<button type="submit" class="h-6 rounded border border-border bg-bg px-2 text-xs">
-					Apply
-				</button>
+				<button type="submit" class="btn h-8 btn-secondary px-3">Apply</button>
 			</noscript>
 		</form>
 	</div>
 
 	{#if top === null}
-		<p class="mt-3 text-sm text-muted">Champion stats are unavailable right now.</p>
+		<p class="mt-4 text-muted">Champion stats are unavailable right now.</p>
 	{:else if top.rows.length === 0}
-		<p class="mt-3 text-sm text-muted">
+		<p class="mt-4 text-muted">
 			No champion has {formatCount(top.minGames)} games for {scope} yet.
 		</p>
 	{:else}
-		<table class="mt-2 w-full text-sm">
+		<table class="mt-3 w-full">
 			<caption class="sr-only"
 				>{heading}, {scope}, over {formatCount(top.minGames)} games or more</caption
 			>
-			<thead class="text-left text-[11px] text-muted">
-				<tr>
-					<th scope="col" class="w-6 py-1.5 pr-2 text-right font-normal">#</th>
-					<th scope="col" class="py-1.5 font-normal">Champion</th>
+			<thead class="text-left text-xs text-muted">
+				<tr class="border-b border-border">
+					<th scope="col" class="w-6 py-2 pr-2 text-right font-normal">#</th>
+					<th scope="col" class="py-2 font-normal">Champion</th>
 					<td class="hidden sm:table-cell" aria-hidden="true"></td>
 					{#each columns as column (column.sort)}
 						{@const current = card.sort === column.sort}
 						<th
 							scope="col"
 							aria-sort={current ? 'descending' : undefined}
-							class="w-16 py-1.5 pl-2 text-right font-normal whitespace-nowrap"
+							class="w-16 py-2 pl-2 text-right font-normal whitespace-nowrap"
 						>
 							<a
 								href={href({}, column.sort)}
 								data-sveltekit-reset="false"
 								data-sveltekit-replacestate
-								class="hover:text-accent {current ? 'font-semibold text-text' : ''}"
-								>{column.label}{#if current}<span aria-hidden="true" class="ml-0.5">↓</span>{/if}</a
+								class="inline-flex items-center gap-0.5 transition-colors {current
+									? 'text-text'
+									: 'hover:text-text'}"
+								>{column.label}{#if current}<ArrowDown size={12} />{/if}</a
 							>
 						</th>
 					{/each}
-					<th scope="col" class="hidden w-20 py-1.5 pl-2 text-right font-normal sm:table-cell"
+					<th scope="col" class="hidden w-20 py-2 pl-2 text-right font-normal sm:table-cell"
 						>Games</th
 					>
 				</tr>
@@ -199,41 +199,42 @@
 			<tbody>
 				{#each top.rows as row, i (row.id)}
 					{@const rates = { win: row.winRate, pick: row.pickRate, ban: row.banRate }}
-					<tr class="border-t border-border/60">
-						<td class="py-1.5 pr-2 text-right text-xs text-muted tabular-nums">{i + 1}</td>
-						<th scope="row" class="py-1.5 text-left font-normal">
+					<tr class="h-11 border-t border-border first:border-t-0">
+						<td class="py-1 pr-2 text-right font-mono text-xs text-muted tabular-nums">{i + 1}</td>
+						<th scope="row" class="py-1 text-left font-medium">
 							<span class="flex min-w-0 items-center gap-2">
 								{#if row.key && patch}
 									<ChampionIcon {patch} id={row.key} name={row.name} />
 								{:else}
-									<span class="size-8 shrink-0 rounded bg-bg" aria-hidden="true"></span>
+									<span class="size-8 shrink-0 rounded-sm bg-raised" aria-hidden="true"></span>
 								{/if}
 								{#if row.key}
 									<a
 										href={championPath({ id: row.key, name: row.name })}
-										class="truncate hover:text-accent">{row.name}</a
+										class="truncate decoration-border-strong underline-offset-3 hover:underline"
+										>{row.name}</a
 									>
 								{:else}
 									<span class="truncate">{row.name}</span>
 								{/if}
 							</span>
 						</th>
-						<td class="hidden py-1.5 pl-2 sm:table-cell" aria-hidden="true">
-							<span class="ml-auto block h-1.5 w-20 overflow-hidden rounded bg-bg">
+						<td class="hidden py-1 pl-2 sm:table-cell" aria-hidden="true">
+							<span class="ml-auto block h-1.5 w-20 overflow-hidden rounded-full bg-raised">
 								<span
-									class="block h-full rounded bg-win"
+									class="block h-full rounded-full bg-win"
 									style:width="{rateBar(row, card.sort, top.rows)}%"
 								></span>
 							</span>
 						</td>
 						{#each columns as column (column.sort)}
 							<td
-								class="py-1.5 pl-2 text-right tabular-nums {card.sort === column.sort
-									? 'font-medium'
-									: 'text-muted'}">{formatRate(rates[column.sort])}</td
+								class="py-1 pl-2 text-right tabular-nums {card.sort === column.sort
+									? 'text-text'
+									: 'text-text-2'}">{formatRate(rates[column.sort])}</td
 							>
 						{/each}
-						<td class="hidden py-1.5 pl-2 text-right text-muted tabular-nums sm:table-cell"
+						<td class="hidden py-1 pl-2 text-right text-text-2 tabular-nums sm:table-cell"
 							>{formatCount(row.games)}</td
 						>
 					</tr>
@@ -243,6 +244,7 @@
 	{/if}
 	<a
 		href="/champions{championQuery(card.filter, card.sort)}"
-		class="mt-auto inline-block pt-2 text-sm text-accent hover:underline">All champions →</a
+		class="mt-auto inline-flex items-center gap-1 self-start pt-3 text-text-2 hover:text-text"
+		>All champions<ArrowRight /></a
 	>
 </section>

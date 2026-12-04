@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Select from '#lib/components/Select.svelte';
 	import { FRONT_REGIONS } from '#lib/domain/front-page.ts';
 
 	/**
@@ -32,19 +33,13 @@
 	{/each}
 	<label>
 		<span class="sr-only">Region</span>
-		<select
-			name="region"
-			onchange={submit}
-			class="h-7 max-w-36 rounded border border-border bg-bg px-1.5 text-[11px] text-muted focus:border-accent focus:outline-none"
-		>
+		<Select name="region" onchange={submit} class="max-w-40">
 			{#each FRONT_REGIONS as r (r.slug)}
 				<option value={r.slug} selected={r.slug === region.slug}>{r.label}</option>
 			{/each}
-		</select>
+		</Select>
 	</label>
 	<noscript>
-		<button type="submit" class="h-7 rounded border border-border bg-surface px-2 text-[11px]">
-			Apply
-		</button>
+		<button type="submit" class="btn h-8 btn-secondary px-3">Apply</button>
 	</noscript>
 </form>

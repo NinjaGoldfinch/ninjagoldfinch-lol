@@ -9,7 +9,7 @@
 	<title>Search</title>
 </svelte:head>
 
-<h1 class="text-2xl font-semibold">Search</h1>
+<h1 class="text-32 font-medium">Search</h1>
 <p class="mt-2 text-muted">
 	Enter a Riot ID as <span class="text-text">Game name#TAG</span>, for example
 	<span class="text-text">Hide on bush#KR1</span>, or a champion's name.
