@@ -55,7 +55,7 @@ Throughput was 177 requests/s one at a time and 234 requests/s at 16 concurrent:
 Images are the browser's main extra wait: every one comes straight from the Data Dragon CDN or CommunityDragon, not from the site ([architecture/decisions/0011-images-from-public-cdns.md](../architecture/decisions/0011-images-from-public-cdns.md)). Since SPD-10 the HTML helps the browser fetch them sooner:
 
 - **Preconnect.** Every page has `<link rel="preconnect">` to Data Dragon (`src/routes/+layout.svelte:21-24`); the profile and match pages add one to CommunityDragon for their lane badges and stat shards. The champion page shows no CommunityDragon images, so it has none. The origins come from `DDRAGON_ORIGIN` and `CDRAGON_ORIGIN` in `src/lib/assets.ts:12-19`; preconnect adds no host the page did not already load images from.
-- **The main image first.** The champion page's header icon is `ChampionIcon` with `priority` (`loading="eager"`, `fetchpriority="high"`); the profile icon was already eager and now also has `fetchpriority="high"`. Other images stay `loading="lazy"`.
+- **The main image first.** The champion page's header icon is `ChampionIcon` with `priority` (`loading="eager"`, `fetchpriority="high"`), and so are the icons of the first 15 rows on `/champions`, the first screen, which painted as blank tiles while lazy (UN-03, ADR-080); the profile icon was already eager and now also has `fetchpriority="high"`. Other images stay `loading="lazy"`.
 - **No layout shift, no decode stall.** Every `<img>` keeps its `width` and `height` and has `decoding="async"`.
 
 `tests/e2e/images.test.ts` checks all three with JavaScript off. SvelteKit's `data-sveltekit-preload-code="viewport"`, also in the plan, was not adopted.

@@ -63,3 +63,38 @@ test('every image keeps its size and decodes off the main thread', async ({ page
 		}
 	}
 });
+
+test("/champions loads the first screen's icons at once and the rest lazily", async ({ page }) => {
+	// UN-03: the first 15 rows are eager and fetched first, so none paints as a
+	// blank tile; later rows stay lazy. Rows the trimmed static data cannot name
+	// have no icon, so each icon is matched to its row's number.
+	await page.goto('/champions');
+	const icons = await page.locator('main tbody tr').evaluateAll((rows) =>
+		rows.flatMap((row, i) => {
+			const img = row.querySelector('img');
+			return img
+				? [
+						{
+							row: i + 1,
+							loading: img.getAttribute('loading'),
+							fetchpriority: img.getAttribute('fetchpriority'),
+							width: img.getAttribute('width'),
+							height: img.getAttribute('height')
+						}
+					]
+				: [];
+		})
+	);
+	expect(icons.some((icon) => icon.row <= 15)).toBe(true);
+	expect(icons.some((icon) => icon.row > 15)).toBe(true);
+	for (const icon of icons) {
+		const first = icon.row <= 15;
+		expect(icon, `row ${icon.row}`).toEqual({
+			row: icon.row,
+			loading: first ? 'eager' : 'lazy',
+			fetchpriority: first ? 'high' : 'auto',
+			width: '28',
+			height: '28'
+		});
+	}
+});

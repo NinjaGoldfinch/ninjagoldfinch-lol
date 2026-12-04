@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home after unslop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center;padding:72px 0 48px}
+.hero h1{font-size:44px;line-height:48px;font-weight:500;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.hero .sub{font-size:18px;line-height:28px;color:var(--text-2);margin:16px 0 0;max-width:36rem}
+.big{display:flex;gap:8px;margin-top:32px;max-width:560px}
+.big .input{height:48px;font-size:16px;padding-left:44px}
+.big .i{position:absolute;left:16px;top:16px;color:var(--muted)}
+.big .btn{height:48px;padding:0 20px;font-size:15px}
+.try{margin-top:12px;color:var(--muted)}
+.try a{color:var(--text-2);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.try a:hover{color:var(--text)}
+.facts{margin-top:32px;display:flex;gap:24px}
+.facts div{font-size:12px;line-height:16px;color:var(--muted)}
+.facts b{display:block;font:500 20px/28px "IBM Plex Mono",monospace;color:var(--text);margin-top:4px}
+.status{padding:20px}
+.status header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sum{display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--text-2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.inc{margin-top:12px;padding:16px;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.inc h3{margin:0;font-size:15px;line-height:20px;font-weight:500}
+.inc p{margin:8px 0 0;color:var(--text-2)}
+.status footer{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.board header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:20px 20px 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 20px}
+.filters select{margin-left:auto}
+.board td{height:44px}
+.board th.bar-h{text-align:right}
+.scale{display:inline-flex;justify-content:space-between;width:160px;margin-right:60px;font:400 12px/16px "IBM Plex Mono",monospace;color:var(--muted)}
+.board .more{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><b></b><span class="wm">ninjagoldfinch<span>.lol</span></span></a>
+  <nav class="nav"><a href="champions.html">Champions</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Look up any League player</h1>
+      <p class="sub">Type a Riot ID and we find the region. Or type a champion for builds and matchups.</p>
+      <form class="big" onsubmit="event.preventDefault()">
+        <div style="position:relative;flex:1"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="q" placeholder="Game name #TAG or champion" aria-label="Search"></div>
+        <button class="btn pri">Search</button>
+      </form>
+      <p class="try">Try <a href="#">Ahri</a>, <a href="#">Jinx</a> or <a href="profile.html">NinjaGoldfinch#OCENZ</a></p>
+      <div class="facts">
+        <div>Current patch<b>16.23</b></div>
+        <div>Ranked games analysed<b>3,264,777</b></div>
+      </div>
+    </div>
+
+    <aside class="card status" aria-label="Server status">
+      <header><h2 class="h2">Server status</h2><select aria-label="Region"><option>Oceania</option></select></header>
+      <div class="sum"><span class="dot"></span>1 maintenance in progress</div>
+      <div class="inc">
+        <h3>Account transfers unavailable</h3>
+        <div class="meta" style="margin-top:4px">Maintenance · in progress · opened 1 day ago</div>
+        <p>Account transfers are currently unavailable for maintenance.</p>
+      </div>
+      <footer><span class="meta">Riot status feed for Oceania, checked 3 minutes ago</span><a class="link" href="#">Status page <svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></footer>
+    </aside>
+  </section>
+
+  <section class="card board">
+    <header>
+      <h2 class="h2">Highest win rate in Ranked Solo</h2>
+      <span class="meta mono">All patches · min. 800 games</span>
+    </header>
+    <div class="filters">
+      <div class="seg"><button>This patch</button><button class="on">All patches</button></div>
+      <div class="seg" id="roles"></div>
+      <select aria-label="Tier"><option>All tiers</option></select>
+    </div>
+    <table>
+      <thead><tr><th class="l" style="width:48px">#</th><th class="l">Champion</th><th class="on">Win rate vs 50% <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></th><th>Pick rate</th><th>Ban rate</th><th>Games</th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr><td></td><td></td><td style="border:0;padding-top:8px;padding-bottom:4px"><span class="scale"><span>46</span><span>50</span><span>54</span></span></td><td></td><td></td><td></td></tr></tfoot>
+    </table>
+    <div class="more"><span class="meta">Win rate bars run from 46% to 54%, the lavender line marks 50%</span><a class="link" href="champions.html">All champions <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div style="font-weight:500">About</div>
+  <p>ninjagoldfinch.lol isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</div></footer>
+
+<script>
+{
+const rows=[["Rell","Rell",52.6,6.2,1.7,202186],["Rek'Sai","RekSai",52.5,3.2,1.7,103525],["Nidalee","Nidalee",52.4,5.3,6.1,174379],["Taric","Taric",52.1,1.6,0.2,52238],["Alistar","Alistar",52.1,8.0,3.1,261400],["Ivern","Ivern",52.1,2.2,0.7,71628]];
+const bar=w=>{const d=w-50,p=Math.min(Math.abs(d)/4,1)*50;return `<span class="bar"><i class="${d>=0?'up':'dn'}" style="width:${p}%"></i></span>`};
+document.getElementById('rows').innerHTML=rows.map((r,i)=>`<tr><td class="rank l">${i+1}</td><td class="l"><a class="champ" href="#"><img src="img/c-${r[1]}.png" alt="" width="28" height="28">${r[0]}</a></td><td><span class="wr">${bar(r[2])}<b>${r[2].toFixed(1)}%</b></span></td><td>${r[3].toFixed(1)}%</td><td>${r[4].toFixed(1)}%</td><td>${r[5].toLocaleString('en-US')}</td></tr>`).join('');
+const roles=[["All roles",""],["Top","top"],["Jungle","jungle"],["Mid","middle"],["Bot","bottom"],["Support","utility"]];
+document.getElementById('roles').innerHTML=roles.map((r,i)=>`<button class="${i?'':'on'}">${r[1]?`<img src="img/pos-${r[1]}.png" alt="">`:''}${r[0]}</button>`).join('');
+}
+</script>
+</body>
+</html>

@@ -27,6 +27,10 @@
 	const shownPatch = $derived(data.filter.patch ?? data.table.patch);
 	const label = $derived(patchLabel(shownPatch));
 
+	// The rows on the first screen load their icons at once and first, so none
+	// paints as a blank tile; the rest stay lazy (UN-03, ADR-080).
+	const EAGER_ROWS = 15;
+
 	const columns: { sort: ChampionSort; label: string }[] = [
 		{ sort: 'win', label: 'Win rate' },
 		{ sort: 'pick', label: 'Pick rate' },
@@ -96,7 +100,13 @@
 						<th scope="row" class="px-3 py-1.5 text-left font-medium">
 							<span class="flex items-center gap-2">
 								{#if row.key}
-									<ChampionIcon patch={data.ddragonVersion} id={row.key} name="" size={28} />
+									<ChampionIcon
+										patch={data.ddragonVersion}
+										id={row.key}
+										name=""
+										size={28}
+										priority={i < EAGER_ROWS}
+									/>
 									<a
 										href="{championPath({ id: row.key, name: row.name })}{championQuery(
 											data.filter

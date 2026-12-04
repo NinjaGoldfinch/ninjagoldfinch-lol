@@ -93,6 +93,16 @@ Exit check (amended in ADR-011): a profile with a page of matches (10) renders i
 - [x] FIX-24 The doc counts FIX-19 corrected are checked by a test: the fixture count in `workflows/testing.md` and `workflows/development-setup.md` against the mock's `loadFixtures()`, and `integration/contract.md`'s spelled-out routes used against its table's rows and the spec's paths (`tests/unit/doc-counts.test.ts`); FIX-19 to FIX-21's PR numbers (owner's review of #154)
 - [x] FIX-25 `robots.txt` disallows `/summoner/` and `/match/` for every crawler and leaves the rest crawlable, after a search crawler walked profile pages from 2026-11-25 and each new player queued a history walk in riot-proxy; pinned by `tests/unit/robots.test.ts` (ADR-079; owner, 2026-12-02) — #163
 
+## UN — the unslop design pass
+
+Owner request 2026-12-05: build the design review in `docs/design/unslop/BRIEF.md`, its mockups and reference images, one phase per PR, each reviewed before the next (ADR-080). The tasks follow the brief's phases; phase 3a ships first.
+
+- [ ] UN-01 Phase 1, theme, type and global details: the brief's tokens in `src/app.css`, IBM Plex Sans and Mono at 400 and 500, no weight above 500, no uppercase tracked labels, nothing below 12px, the type scale, radii and hairline borders, lavender only on Search, the logo mark and focus rings, the active-filter and button treatments, `:focus-visible` rings, colour-only transitions, lucide icons in place of text arrows, the header, spacing on the 4px grid
+- [ ] UN-02 Phase 2, pages and the win-rate bar: `WinRateBar`, the tables, segmented controls and selects, and `/`, `/champions` and the profile page as in `reference/after-*.png`
+- [x] UN-03 Phase 3a, blank icons on `/champions`: the first 15 rows' icons eager with `fetchpriority="high"`, the rest lazy, every icon with its `width` and `height`; `docs/design/unslop/` committed (ADR-080)
+- [ ] UN-04 Phase 3b, server status beside the hero on `/`, the board below it at full width, stacked below about 1024px
+- [ ] UN-05 Phase 3c, the profile's rank block: tier emblem, LP bar, record and the last ten Ranked Solo/Duo games
+
 ## RV — fixes from the code review of 2026-11-03
 
 - [x] RV-01 The deploy test cannot touch the real repo: every `GIT_*` location variable unset — #73

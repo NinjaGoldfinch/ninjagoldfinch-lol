@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Champions after unslop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:40px 0 24px}
+.head h1{font-size:32px;line-height:40px;font-weight:500;letter-spacing:-.01em;margin:0}
+.head p{margin:4px 0 0;color:var(--text-2)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.filters .r{margin-left:auto;display:flex;gap:8px}
+.tbl{overflow:hidden}
+.tbl thead th{position:sticky;top:0;background:var(--card);z-index:1}
+.tbl td{height:40px}
+.legend{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.legend .k{display:inline-flex;align-items:center;gap:8px}
+.legend .k i{width:2px;height:12px;border-radius:1px;background:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="home.html"><b></b><span class="wm">ninjagoldfinch<span>.lol</span></span></a>
+  <nav class="nav"><a class="on" href="#">Champions</a></nav>
+  <div class="tsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" placeholder="Game name #TAG or champion" aria-label="Search"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>Champions</h1>
+      <p>Ranked Solo/Duo across every region and tier, all patches</p>
+    </div>
+    <span class="meta mono">173 champions · sorted by pick rate</span>
+  </div>
+
+  <div class="filters">
+    <div class="seg" id="roles"></div>
+    <div class="r">
+      <select aria-label="Patch"><option>All patches</option></select>
+      <select aria-label="Tier"><option>All tiers</option></select>
+    </div>
+  </div>
+
+  <div class="card tbl">
+    <table>
+      <thead><tr><th class="l" style="width:48px">#</th><th class="l">Champion</th><th>Win rate vs 50%</th><th class="on">Pick rate <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></th><th>Ban rate</th><th>Games</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="legend"><span class="meta k"><i></i>Bars run from 46% to 54% win rate, the lavender line marks 50%</span><span class="meta">Showing 22 of 173</span></div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div style="font-weight:500">About</div>
+  <p>ninjagoldfinch.lol isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</div></footer>
+
+<script>
+{
+const rows=[["Jhin","Jhin",49.4,18.2,2.0,592952],["Kai'Sa","Kaisa",49.2,18.1,3.4,592068],["Sylas","Sylas",49.4,16.6,20.4,542270],["Yone","Yone",49.7,15.2,11.2,497303],["Ezreal","Ezreal",46.5,14.7,6.3,478972],["Lee Sin","LeeSin",49.4,14.7,20.5,478779],["Thresh","Thresh",52.0,13.2,10.9,429413],["Nautilus","Nautilus",49.4,12.9,12.7,421057],["Yunara","Yunara",50.0,12.6,6.1,412766],["Viktor","Viktor",49.7,12.1,13.1,395085],["Yasuo","Yasuo",50.3,12.0,23.2,390909],["Lulu","Lulu",49.7,11.9,11.0,387856],["Jayce","Jayce",48.1,11.7,15.5,382687],["Syndra","Syndra",50.6,11.6,14.5,379353],["Jinx","Jinx",51.2,10.9,3.8,354888],["Qiyana","Qiyana",50.6,10.5,22.8,342331],["Caitlyn","Caitlyn",48.6,10.1,12.9,330384],["Ahri","Ahri",51.0,10.1,2.9,329757],["Tristana","Tristana",50.9,9.8,8.2,320115],["Zed","Zed",50.4,9.5,19.3,308704],["Ekko","Ekko",50.9,9.4,3.2,308013],["Akali","Akali",49.2,9.4,18.8,307203]];
+const bar=w=>{const d=w-50,p=Math.min(Math.abs(d)/4,1)*50;return `<span class="bar"><i class="${d>=0?'up':'dn'}" style="width:${p}%"></i></span>`};
+document.getElementById('rows').innerHTML=rows.map((r,i)=>`<tr><td class="rank l">${i+1}</td><td class="l"><a class="champ" href="#"><img src="img/c-${r[1]}.png" alt="" width="28" height="28" ${i<15?'fetchpriority="high"':'loading="lazy"'}>${r[0]}</a></td><td><span class="wr">${bar(r[2])}<b>${r[2].toFixed(1)}%</b></span></td><td class="on">${r[3].toFixed(1)}%</td><td>${r[4].toFixed(1)}%</td><td>${r[5].toLocaleString('en-US')}</td></tr>`).join('');
+const roles=[["All roles",""],["Top","top"],["Jungle","jungle"],["Mid","middle"],["Bot","bottom"],["Support","utility"]];
+document.getElementById('roles').innerHTML=roles.map((r,i)=>`<button class="${i?'':'on'}">${r[1]?`<img src="img/pos-${r[1]}.png" alt="">`:''}${r[0]}</button>`).join('');
+}
+</script>
+</body>
+</html>
