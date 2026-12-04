@@ -20,3 +20,6 @@ src/lib/api/schema.d.ts
 
 # Copied from riot-proxy's build fixtures; kept byte-identical to the source
 tests/fixtures/builds/*.json
+
+# Design reference handed over as it is: mockups, brief and screenshots (ADR-080)
+docs/design/unslop/

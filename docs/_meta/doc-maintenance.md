@@ -29,7 +29,7 @@ After editing, refresh the footer: the **Sources** line lists the files and line
 
 Run from the repository root.
 
-1. **Formatting.** `just check` runs `prettier --check .` over `docs/` too (`scripts/check.sh:8`, run by `just check`, `justfile:19-21`; `.prettierignore:11-13` keeps only `docs/IMPLEMENTATION.md` out):
+1. **Formatting.** `just check` runs `prettier --check .` over `docs/` too (`scripts/check.sh:8`, run by `just check`, `justfile:19-21`; `.prettierignore:11-13` keeps `docs/IMPLEMENTATION.md` out, and `.prettierignore:24-25` the design reference in `docs/design/unslop/`):
 
    ```sh
    pnpm prettier --write docs

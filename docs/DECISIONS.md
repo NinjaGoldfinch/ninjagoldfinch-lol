@@ -1328,3 +1328,22 @@ Date: 2026-12-02 · Task: FIX-25 (owner, 2026-12-02; adds to ADR-065)
 - Cloudflare prepends its own content to the file it serves (the zone's "Bot Preference Sync" was on; the served file was read on 2026-12-02): on that date a `User-agent: *` group with `Allow: /` and a content signal, then `Disallow: /` groups for named training crawlers, none of them for `Claude-SearchBot`. Two groups for `*` are combined and the longest matching rule wins (RFC 9309, sections 2.2.1 and 2.2.2), so `Disallow: /summoner/` holds against that `Allow: /`. A parser that reads only the first `*` group would see `Allow: /` alone. If Cloudflare ever adds a group naming a crawler without these two rules, that crawler is no longer asked to stay out; check the served file, `https://ninjagoldfinch.lol/robots.txt`, after changing those settings.
 - `tests/unit/robots.test.ts` pins it: the two prefixes are disallowed under every route, the rest is allowed, the file has one group for `*`, and every top-level route directory that takes a `[riotId]` or `[matchId]` is disallowed, so a new route of that kind fails the test until it is added here.
 - riot-proxy has no cap of its own on queued first-lookup walks. That is a candidate task there, not this repository's to fix.
+
+## ADR-080: the unslop design brief is the spec for the UN tasks; `/champions` loads its first screen of icons eagerly
+
+Date: 2026-12-05 · Task: UN-03 (owner, 2026-12-05; adds to SPD-10)
+
+**Context.** A design review of the site (an "unslop" pass) found it clean but generic and turned its findings into a brief with mockups: `docs/design/unslop/BRIEF.md`, static HTML mockups with their tokens in `site.css`, full-page targets in `reference/after-*.png` and the live site on 2026-12-05 in `reference/before-*.png`. The owner handed it over to be built in phases, phase 3a first, then phase 1, each reviewed before the next.
+
+One finding is a bug, phase 3a. Every champion icon on `/champions` was `loading="lazy"`, the first screen's included, so on first paint some rows showed blank tiles where their icons belonged (Jhin, Yone and Yunara in the review). SPD-10 had made only the champion page's header icon and the profile icon eager.
+
+**Decision.**
+
+- **The brief is the spec for its phases**, tracked as the UN tasks in `docs/PROGRESS.md`, in the brief's order: UN-01 phase 1 (theme, type and global details), UN-02 phase 2 (pages and the win-rate bar), UN-03 phase 3a (this fix), UN-04 phase 3b (server status beside the hero), UN-05 phase 3c (the rank block). Where its sources disagree, the brief's rule holds: the reference images decide the look, `site.css` and the brief the exact values, the live data the numbers.
+- **`docs/design/unslop/` is kept as it was handed over**: committed with UN-03, left out of Prettier (`.prettierignore`), and never built, as SvelteKit builds only `src/` and `static/`. Its `img/` holds Riot's champion, item, rune and rank art for the mockups only; the site keeps loading game art from Data Dragon and CommunityDragon (`docs/architecture/decisions/0011-images-from-public-cdns.md`).
+- **The first 15 rows on `/champions` load their icons at once and first**: `ChampionIcon` with `priority` (`loading="eager"`, `fetchpriority="high"`), counted by position in the table as sorted, so the first screen is eager whichever column it is sorted by. Rows from the 16th stay `loading="lazy"`. Every icon keeps its `width` and `height`. Fifteen is the brief's number: about the rows a 900px-tall window shows.
+
+**Consequences.**
+
+- A first view of `/champions` asks for up to 15 icons at high priority alongside the HTML, from Data Dragon, which the page already preconnects to (SPD-10). The other 158 or so still wait until they near the viewport.
+- `tests/e2e/images.test.ts` pins it with JavaScript off: each icon in rows 1 to 15 is eager and high priority, each later one lazy and `auto`, all 28 by 28. The mock's trimmed static data names only some champions, so the test reads each icon's row number rather than counting icons.

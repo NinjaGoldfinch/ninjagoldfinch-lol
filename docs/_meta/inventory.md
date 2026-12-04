@@ -192,7 +192,7 @@ $ just e2e
 
 E2E files: `routes.test.ts`, `match.test.ts`, `champion-page.test.ts`, `champions.test.ts`, `layout.test.ts`, and since SPD-10 `images.test.ts` (91 e2e tests). Playwright runs `node build` against the mock proxy on port 8787 (`playwright.config.ts:3-31`).
 
-`prettier --check .` covers Markdown under `docs/` except `docs/IMPLEMENTATION.md` (`.prettierignore:12-14`), so new docs must be Prettier-formatted.
+`prettier --check .` covers Markdown under `docs/` except `docs/IMPLEMENTATION.md` and the design reference in `docs/design/unslop/` (`.prettierignore:12-14,24-25`), so new docs must be Prettier-formatted.
 
 ## 12. Git history
 

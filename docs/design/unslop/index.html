@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ninjagoldfinch.lol unslop review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE  work: a design review handed to the site's owner
+   IDEA   a redline sheet pinned beside the live site: the screens first, the marks after
+   PICTURE the three redesigned pages in a window, flipping between live and after
+   COLOUR graphite ground at night, white by day; the site's lavender for the one thing that matters, red only for the live view
+   TYPE   IBM Plex Sans + Plex Mono, the same family the redesign proposes
+   LAYOUT title and verdict over a full-width viewer; tally beside direction; findings table; calls to make */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,oklch(17% .01 260));
+--card:light-dark(#f6f6f7,oklch(20% .011 260));
+--ink:light-dark(#16171a,oklch(93% .005 260));
+--ink2:light-dark(#4a4d55,oklch(78% .01 260));
+--mute:light-dark(#6a6e78,oklch(66% .012 260));
+--line:light-dark(rgba(22,23,26,.1),rgba(234,236,240,.1));
+--acc:oklch(79% .12 302);
+--acctx:light-dark(oklch(50% .16 302),oklch(80% .12 302));
+--before:light-dark(#b4232f,oklch(70% .15 22));}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:500;margin:0;text-wrap:balance;max-width:20ch}
+h2{font-size:24px;line-height:1.2;font-weight:500;margin:0 0 16px;letter-spacing:-.01em}
+.lede{font-size:18px;line-height:1.55;color:var(--ink2);max-width:62ch;margin:16px 0 0}
+.top{padding:48px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.verdict{display:flex;gap:28px}
+.verdict div{font-size:13px;color:var(--mute);white-space:nowrap}
+.verdict b{display:block;font:500 32px/1.1 "IBM Plex Mono",monospace;color:var(--ink)}
+.verdict b.g{color:var(--acctx)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.seg button{min-height:38px;padding:0 16px;border:0;border-radius:8px;background:none;color:var(--ink2);font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.08)}
+.seg button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#ba button[data-v=before][aria-pressed=true]{color:var(--before)}
+.win{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:oklch(17% .01 260);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.chrome{height:36px;display:flex;align-items:center;gap:8px;padding:0 14px;background:oklch(14% .01 260);color:oklch(70% .01 260);font:13px "IBM Plex Mono",monospace}
+.chrome i{width:10px;height:10px;border-radius:50%;background:oklch(30% .01 260)}
+.chrome span{margin-left:8px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chrome a{color:oklch(78% .01 260);text-decoration:none;font-family:"IBM Plex Sans",sans-serif}
+.chrome a:hover{color:#fff}
+.stage{position:relative;aspect-ratio:1440/900;overflow:hidden}
+.stage iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.refs{display:grid;gap:40px}
+.ref h3{margin:0 0 12px;font-size:17px;font-weight:500}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.pair figure{margin:0}
+.pair a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:oklch(17% .01 260);transition:border-color .15s}
+.pair a:hover{border-color:var(--acc)}
+.pair img{display:block;width:100%;height:auto}
+.pair figcaption{margin-top:8px;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.pair figcaption b{font-weight:500;color:var(--ink)}
+.refnote{margin:-4px 0 24px;font-size:15px;color:var(--ink2);max-width:72ch}
+.stage [hidden]{display:none}
+.tag{position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:6px;font:500 13px "IBM Plex Sans",sans-serif;background:rgba(10,12,16,.8);color:#fff}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}
+.notes p{margin:0;font-size:15px;color:var(--ink2)}
+.notes b{color:var(--ink);font-weight:500}
+section.band{padding:56px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}
+.tally{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:96px minmax(0,1fr) 28px;gap:12px;align-items:center;font-size:15px}
+.trow .t{height:14px;border-radius:3px;background:color-mix(in oklab,var(--ink) 7%,transparent);overflow:hidden}
+.trow .t i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.trow b{font:500 15px "IBM Plex Mono",monospace;text-align:right}
+.none{margin-top:16px;font-size:15px;color:var(--ink2)}
+.dir{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px 20px}
+.dir dt{color:var(--mute);font-size:15px;padding-top:1px}
+.dir dd{margin:0;font-size:17px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;font-size:13px;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:14px 12px;vertical-align:top;border-bottom:1px solid var(--line);color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:500;width:22%}
+td code{font:13px "IBM Plex Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
+tr.pass td{border-bottom:0;padding:28px 12px 6px;font-size:13px;color:var(--mute);font-weight:400}
+tr.pass td b{color:var(--ink);font-weight:500;font-size:17px;margin-right:8px}
+.calls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.call{padding:20px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.call h3{margin:0 0 6px;font-size:17px;font-weight:500}
+.call p{margin:0;font-size:15px;color:var(--ink2)}
+.end{margin:64px 0 0;padding:28px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.end p{margin:0 0 8px;max-width:90ch}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:40px}.notes{grid-template-columns:minmax(0,1fr);gap:12px}.top{grid-template-columns:minmax(0,1fr)}.calls{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}table{font-size:14px}thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0;width:auto!important}tr.pass{border:0;padding-top:20px}.dir{grid-template-columns:minmax(0,1fr);gap:2px}.dir dd{margin-bottom:12px}.verdict{gap:20px}.verdict b{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="w">
+  <header class="top">
+    <div>
+      <h1>ninjagoldfinch.lol needs a polish, not a rebuild</h1>
+      <p class="lede">The site has none of the loud AI tells: no gradients, glows, emoji or looping motion. What's left is the template look (grey, system font, lavender on everything) and 17 small craft slips. Fixing them, with your lavender kept but saved for the few things that matter, makes it look like only this site could be.</p>
+    </div>
+    <div class="verdict">
+      <div>Verdict<b class="g">Light</b></div>
+      <div>Signs found<b id="nsigns">17</b></div>
+      <div>Pages<b>3</b></div>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="seg" id="pg" role="group" aria-label="Page">
+      <button data-p="home" aria-pressed="true">Home</button>
+      <button data-p="champions" aria-pressed="false">Champions</button>
+      <button data-p="profile" aria-pressed="false">NinjaGoldfinch#OCENZ</button>
+    </div>
+    <div class="seg" id="ba" role="group" aria-label="Version">
+      <button data-v="before" aria-pressed="false">Live today</button>
+      <button data-v="after" aria-pressed="true">After unslop</button>
+    </div>
+  </div>
+  <div class="win">
+    <div class="chrome"><i></i><i></i><i></i><span id="url">ninjagoldfinch.lol</span><a id="open" href="home.html" target="_blank" rel="noopener">Open full size</a></div>
+    <div class="stage" id="stage">
+      <iframe id="fr" src="home.html" title="Redesigned page" loading="eager"></iframe>
+      <img id="im" src="reference/before-home.png" alt="The live page today" hidden>
+      <span class="tag" id="tag">After unslop</span>
+    </div>
+  </div>
+  <div class="notes" id="notes"></div>
+
+  <section class="band two">
+    <div>
+      <h2>Where the signs are</h2>
+      <div class="tally" id="tally"></div>
+      <p class="none">Not found anywhere: hue gradients, gradient text, glows, colour blobs, emoji, sparkle or "New" badges, pulsing or bouncy motion, hype copy, exclamation marks.</p>
+    </div>
+    <div>
+      <h2>Direction</h2>
+      <dl class="dir">
+        <dt>Product</dt><dd>League stats for OCE players: look up a Riot ID's ranked history, or see which champions win by role, tier and patch.</dd>
+        <dt>Character</dt><dd>Quick, exact, a bit cheeky.</dd>
+        <dt>World</dt><dd>The post-game scoreboard at night: dark slate, blue side and red side. Lavender stays as the site's own colour, used sparingly.</dd>
+        <dt>Moments</dt><dd>Win rate drawn around 50% on both boards. The rank block on a profile: emblem, LP to the next division, the last 10 results.</dd>
+        <dt>Signature</dt><dd>One lavender hairline at 50% on every win-rate bar.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Full-page reference images</h2>
+    <p class="refnote">These are the images in the handoff brief that an agent compares its screenshots against. All are 1440px wide at 2×; open one for full size. The live Champions page is cut off after the first rows.</p>
+    <div class="refs" id="refs"></div>
+  </section>
+
+  <section class="band">
+    <h2>Findings, pass by pass</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Sign</th><th>Where it lives today</th><th>Fix in the mockups</th></tr></thead>
+        <tbody id="find"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Three calls that are yours to make</h2>
+    <div class="calls">
+      <div class="call"><h3>Server status beside the hero</h3><p>The panel moves up from under the board so it ends at its own content. That changes the order of sections on Home, so it's a suggestion, not a fix.</p></div>
+      <div class="call"><h3>A rank block as the profile's moment</h3><p>Emblem, LP bar to Emerald III and a strip of the last 10 results. Everything in it is already on the page today, so no new data is needed.</p></div>
+      <div class="call"><h3>Bug: blank icons on Champions</h3><p>All 173 icons are <code>loading="lazy"</code>, including the first screen. On first paint Jhin, Yone and Yunara were empty tiles. Load the first 15 rows eagerly.</p></div>
+    </div>
+  </section>
+
+  <footer class="end">
+    <p>Audited at 1440 × 900 on 5 December 2026 from the live pages, with data as shown then. Nothing on the site was changed. The after pages are static HTML built from that data, for whoever edits the real Svelte components.</p>
+    <p>Method: unslop by Damir Sokolovsky (<a href="https://x.com/heydamir">@heydamir</a>), CC BY 4.0. Champion, item and rank art © Riot Games.</p>
+  </footer>
+</main>
+
+<script>
+{
+const P={
+ home:{url:'ninjagoldfinch.lol',notes:['<b>Hero.</b> Left-aligned with one search box instead of two; patch and games analysed become quiet figures, not pills.','<b>Status.</b> Server status sits beside the hero and ends at its own content, so the dead band is gone.','<b>Board.</b> Win-rate bars centred on 50% with a lavender line, so 52.6% and 52.1% finally look different.']},
+ champions:{url:'ninjagoldfinch.lol/champions',notes:['<b>Filters.</b> Roles become one segmented control with League position icons; the active one is a raised surface, not a lavender fill.','<b>Table.</b> Win rate gets the same 50%-centred bar; the sorted column is primary text, the rest secondary.','<b>Rhythm.</b> 40px rows on the 4px grid, hairline borders, header labels in sentence case.']},
+ profile:{url:'ninjagoldfinch.lol/summoner/NinjaGoldfinch-OCENZ',notes:['<b>Rank.</b> Emerald emblem, 63 LP as a lavender bar to Emerald III, and the last 10 results as a strip.','<b>Matches.</b> Every row on one 80px grid; result, champion, runes, KDA, items, details in fixed columns.','<b>Type.</b> Name and KDA at weight 500, level badges at 12px instead of 11px/600, labels in sentence case.']}
+};
+const F=[
+['Spacing','Off-grid rows and steps','Champions rows render 40.5 to 41px; match cards 86px; <code>py-1.5</code>, <code>gap-1.5</code>, <code>px-2.5</code> (6 and 10px) across filters and rows','40px table rows, 44px board rows, 80px match rows, 4px steps throughout'],
+['Spacing','Dead band in server status','Home: the panel stretches to the board\'s height, leaving about 180px empty between the incident and its footer','Panel sized to its content'],
+['Colour','Lavender on everything','<code>--color-accent: oklch(79% .12 302)</code> fills both Search buttons, every active filter chip and the patch pill, about 8 things per screen, and sits next to blue win-rate bars of a similar hue, so nothing leads','Lavender kept as the brand colour but only on the primary action, the 50% line and LP; active filters become a raised surface; bars go neutral and the win blue moves slightly toward teal (<code>oklch(74% .1 218)</code>) so it never blurs into the accent'],
+['Colour','Solid grey borders','<code>--color-border: oklch(32% …)</code> at full strength on every card, row and input','Hairlines: text colour at 9%'],
+['Icons','Text glyphs instead of an icon set','"↓" on sorted columns, "→" on links, native select arrows','Lucide at 16px, 1.5 stroke, in the text colour; position icons on role filters'],
+['Copy','"1 maintenance"','Home server status summary','"1 maintenance in progress". The rest of the copy is specific and calm, so it stays'],
+['Type','System font stack','<code>--font-sans: -apple-system, …</code>, so the site looks like every other stats clone','IBM Plex Sans for the interface, Plex Mono for timestamps and meta'],
+['Type','Uppercase tracked labels','"TOP WIN RATE · RANKED SOLO", "SERVER STATUS", "RANK", "RANKED SOLO/DUO", "CHAMPIONS", "RECENT MATCHES" at 12px, <code>tracking-wide</code>','Sentence case at 16px, weight 500'],
+['Type','Weight 600 as emphasis','H1 36/600, profile name 24/600, 30 KDA lines at 14/600, level badges at 11/600','500 at most; hierarchy from size and colour'],
+['Type','Off-scale sizes','<code>text-[10px]</code>, <code>text-[11px]</code>, <code>leading-[14px]</code>, <code>leading-[18px]</code>; level numbers at 11px','12px floor, every size from one scale'],
+['Layout','Centred hero with two search boxes','Home: the nav search and the hero search are on screen together, everything stacked and centred','Left-aligned hero, nav search hidden on Home'],
+['Details','Pill badges above the headline','"Patch 16.23" and "3,264,777 ranked games analysed" as pills, the landing-page tell','Two quiet figures under the search'],
+['Details','Bars that can\'t show a difference','Home board bars run from 0 to 100%, so 52.6% and 52.1% look identical','Bars centred on 50% with a ±4 point scale and the lavender 50% line'],
+['Details','173 rows with nothing to read at a glance','Champions: five columns of equal-weight numbers','The same 50% bar on win rate; sorted column in primary text'],
+['Details','One radius everywhere','4px on 30 elements, cards at 8px, chips and badges as full pills','Controls 8px, cards 12px, champion icons 6px'],
+['Details','Tiny samples shouted','Profile champions: 0% in red and 100% in blue from one or two games','Record first, percentage quiet'],
+['Motion','No transitions, weak focus','Hovers snap; inputs use <code>focus:outline-none</code> with only a border colour change','150ms colour transitions on one ease curve; a visible 2px focus ring']
+];
+const order=['Spacing','Colour','Icons','Copy','Type','Layout','Details','Visuals','Motion'];
+const cnt=Object.fromEntries(order.map(o=>[o,F.filter(f=>f[0]===o).length]));
+const max=Math.max(...Object.values(cnt));
+document.getElementById('nsigns').textContent=F.length;
+document.getElementById('tally').innerHTML=order.map(o=>`<div class="trow"><span>${o}</span><span class="t"><i style="width:${cnt[o]/max*100}%"></i></span><b>${cnt[o]}</b></div>`).join('');
+document.getElementById('find').innerHTML=order.filter(o=>cnt[o]).map(o=>`<tr class="pass"><td colspan="3"><b>${o}</b>${cnt[o]} ${cnt[o]>1?'signs':'sign'}</td></tr>`+F.filter(f=>f[0]===o).map(f=>`<tr><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join('')).join('');
+
+const fr=document.getElementById('fr'),im=document.getElementById('im'),st=document.getElementById('stage');
+let page='home',ver='after';
+const fit=()=>{fr.style.transform=`scale(${st.clientWidth/1440})`};
+const ro=new ResizeObserver(fit);ro.observe(st);
+const show=()=>{
+  if(fr.getAttribute('src')!==page+'.html')fr.src=page+'.html';
+  im.src='reference/before-'+page+'.png';
+  fr.hidden=ver!=='after';im.hidden=ver!=='before';
+  document.getElementById('tag').textContent=ver==='after'?'After unslop':'Live today';
+  document.getElementById('url').textContent=P[page].url;
+  const o=document.getElementById('open');o.href=ver==='after'?page+'.html':'https://'+P[page].url;
+  document.getElementById('notes').innerHTML=P[page].notes.map(n=>`<p>${n}</p>`).join('');
+  document.querySelectorAll('#pg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===page));
+  document.querySelectorAll('#ba button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ver));
+  fit();
+};
+document.getElementById('pg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){page=b.dataset.p;show()}});
+document.getElementById('ba').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ver=b.dataset.v;show()}});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='b'){ver=ver==='after'?'before':'after';show()}});
+show();
+const R=[['home','Home'],['champions','Champions'],['profile','NinjaGoldfinch#OCENZ']];
+document.getElementById('refs').innerHTML=R.map(([k,n])=>`<div class="ref"><h3>${n}</h3><div class="pair">${['before','after'].map(v=>`<figure><a href="reference/${v}-${k}.png" target="_blank" rel="noopener"><img src="reference/${v}-${k}.png" alt="${n}, ${v==='before'?'live site on 5 December 2026':'after unslop'}" loading="lazy"></a><figcaption><b>${v==='before'?'Live today':'After unslop'}</b><span>${v}-${k}.png</span></figcaption></figure>`).join('')}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

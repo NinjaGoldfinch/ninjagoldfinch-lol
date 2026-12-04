@@ -14,7 +14,7 @@ The formatting, lint, naming, error-handling, logging and commit rules for ninja
 | Line width      | 100                                                                                           | `prettier.config.js:6`   |
 | Plugins         | `prettier-plugin-svelte`, `prettier-plugin-tailwindcss` (sorts classes against `src/app.css`) | `prettier.config.js:7-9` |
 
-Prettier also formats Markdown, including everything under `docs/`. Excluded: lockfiles, `static/`, `CLAUDE.md`, `docs/IMPLEMENTATION.md`, `openapi/` (byte-identical to riot-proxy), the generated `src/lib/api/schema.d.ts`, and `tests/fixtures/builds/*.json` (copied from riot-proxy) (`.prettierignore:1-22`).
+Prettier also formats Markdown, including everything under `docs/`. Excluded: lockfiles, `static/`, `CLAUDE.md`, `docs/IMPLEMENTATION.md`, `openapi/` (byte-identical to riot-proxy), the generated `src/lib/api/schema.d.ts`, `tests/fixtures/builds/*.json` (copied from riot-proxy), and `docs/design/unslop/`, the design brief and mockups kept as they were handed over (ADR-080) (`.prettierignore:1-25`).
 
 ## Lint and type checks
 
@@ -80,5 +80,5 @@ A new runtime dependency needs the owner's agreement first (`CLAUDE.md:26-27`). 
 
 ---
 
-**Sources:** `CLAUDE.md:L8-L29,L55-L68`, `prettier.config.js:L1-L12`, `.prettierignore:L1-L22`, `eslint.config.js:L11-L43`, `tsconfig.json:L1-L8`, `vite.config.ts:L10-L13`, `justfile:L19-L28`, `package.json:L17,L45-L50`, `src/app.css:L6-L16`, `src/lib/server/errors.ts:L6-L58`, `src/lib/server/proxy.ts:L3,L7-L20`, `src/hooks.server.ts:L15-L39`, `src/lib/server/profile.ts:L93,L119`, `docs/DECISIONS.md:L41-L55`, `src/lib/api/match.ts:L1-L4`, `git log --format=%s`, `git branch -a`
+**Sources:** `CLAUDE.md:L8-L29,L55-L68`, `prettier.config.js:L1-L12`, `.prettierignore:L1-L25`, `eslint.config.js:L11-L43`, `tsconfig.json:L1-L8`, `vite.config.ts:L10-L13`, `justfile:L19-L28`, `package.json:L17,L45-L50`, `src/app.css:L6-L16`, `src/lib/server/errors.ts:L6-L58`, `src/lib/server/proxy.ts:L3,L7-L20`, `src/hooks.server.ts:L15-L39`, `src/lib/server/profile.ts:L93,L119`, `docs/DECISIONS.md:L41-L55`, `src/lib/api/match.ts:L1-L4`, `git log --format=%s`, `git branch -a`
 **Last verified:** 2026-11-03 against commit `e183749`; the token lines on 2026-11-10 against `91c83d3` with FP-04's changes
