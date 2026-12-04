@@ -217,3 +217,42 @@ test('one search box at a time: the hero on the front page, the header elsewhere
 		await expect(page.getByRole('banner').getByRole('search'), path).toHaveCount(1);
 	}
 });
+
+// UN-04, the brief's phase 3b.
+
+test('the server status sits beside the hero, the board below at full width; stacked below 1024px', async ({
+	page
+}) => {
+	const boxes = async () => {
+		const box = async (locator: import('@playwright/test').Locator) => {
+			const b = await locator.boundingBox();
+			if (!b) throw new Error('not laid out');
+			return b;
+		};
+		return {
+			hero: await box(page.getByRole('heading', { level: 1 })),
+			search: await box(page.getByRole('main').getByRole('search')),
+			status: await box(page.getByRole('region', { name: 'Server status' })),
+			board: await box(page.getByRole('region', { name: 'Highest win rate in Ranked Solo' })),
+			main: await box(page.getByRole('main'))
+		};
+	};
+
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/');
+	let b = await boxes();
+	// Side by side: the status card to the right of the hero, overlapping it vertically.
+	expect(b.status.x).toBeGreaterThan(b.search.x + b.search.width);
+	expect(b.status.y).toBeLessThan(b.search.y + b.search.height);
+	// The board under both, across the page's content width (32px padding each side).
+	expect(b.board.y).toBeGreaterThan(b.status.y + b.status.height);
+	expect(b.board.width).toBe(b.main.width - 64);
+
+	await page.setViewportSize({ width: 1000, height: 900 });
+	await page.goto('/');
+	b = await boxes();
+	// Stacked: hero text, then status, then the board, each full width.
+	expect(b.status.y).toBeGreaterThan(b.search.y + b.search.height);
+	expect(b.board.y).toBeGreaterThan(b.status.y + b.status.height);
+	expect(b.status.width).toBe(b.board.width);
+});

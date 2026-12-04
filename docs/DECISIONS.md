@@ -1392,3 +1392,21 @@ Date: 2026-12-05 · Task: UN-02 (owner, 2026-12-05; follows ADR-081)
 
 - `tests/e2e/design.test.ts` adds: each bar's track, origin, width within a pixel of the formula and its line at 50 % in lavender, on every `/champions` row; rows of 44px on `/`, 40px on `/champions` and 88px on a profile at 1440px; the sticky header row; one search box per page. Its lavender check allows the bars' line and key. `tests/unit/front-page.test.ts` tests `winRateSpan`, `winRateCaption`, the heading and the headline by maintenance state; `tests/unit/champion-stats.test.ts` tests `scopeSentence` and `tableMeta`. Tests that pinned the old copy changed with it.
 - The front page's tier select wraps under the role control while the board is two thirds wide; phase 3b (UN-04) gives it the full width. The profile's rank card keeps phase 1's look until phase 3c (UN-05).
+
+## ADR-083: the server status beside the hero (phase 3b)
+
+Date: 2026-12-05 · Task: UN-04 (owner, 2026-12-05; follows ADR-082)
+
+**Context.** Phase 3b of the unslop brief moves the front page's server status card up beside the hero, as `reference/after-home.png` has it, and the top-win-rate board below at the page's full width. Until now the board took two thirds of a row and the status card the third (ADR-076), which left the board's tier select wrapping under its role control (ADR-082).
+
+**Decision.**
+
+- **The hero is a two-column grid** from `lg` (1024px) up: `minmax(0,7fr) minmax(0,5fr)` with a 48px gap, items centred vertically. The headline, search, "Try" line and figures are on the left, the status card on the right.
+- **The board follows at full width**, after the recent searches when there are any.
+- **Below 1024px they stack**: the hero text, then the status card, then the board, each full width.
+- The status card no longer pins itself to the top of its cell (ADR-082's `self-start`); the grid centres it.
+
+**Consequences.**
+
+- The board's controls fit one row at 1440px, the tier select at its right end.
+- `tests/e2e/design.test.ts` checks both layouts: at 1440px the card is right of the search and level with it, and the board is below both at the content's full width; at 1000px the three are stacked in order. The narrow-screen region-picker test uses a 480px-tall window, so the picker, now right under the hero, still starts below the fold.
