@@ -59,7 +59,7 @@
 
 <!-- Wide screens: rank and champions beside the match list. -->
 <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
-	<aside class="flex flex-col gap-8">
+	<aside class="flex flex-col gap-4">
 		<section aria-labelledby="ranks">
 			<h2 id="ranks" class="text-base font-medium">Rank</h2>
 			{#if ranks === null}
@@ -81,7 +81,7 @@
 	</aside>
 
 	<section class="min-w-0" aria-labelledby="matches">
-		<div class="flex flex-wrap items-center justify-between gap-2">
+		<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
 			<h2 id="matches" class="text-base font-medium">Recent matches</h2>
 			<MatchFilters
 				filter={profile.filter}
@@ -90,12 +90,12 @@
 			/>
 		</div>
 		{#if profile.matches === null}
-			<div role="status" class="mt-3 card px-5 py-4">
+			<div role="status" class="card px-5 py-4">
 				<p class="font-medium">Match history: {matchesError?.title}</p>
 				<p class="mt-1 text-text-2">{matchesError?.detail}</p>
 			</div>
 		{:else}
-			<ul class="mt-3 space-y-2">
+			<ul class="space-y-2">
 				{#each profile.matches as match (match.matchId)}
 					<li>
 						<MatchRow {match} patch={profile.patch} player={profile.riotId} />

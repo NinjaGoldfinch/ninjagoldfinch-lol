@@ -15,9 +15,10 @@ async function recorded(page: Page, name: string) {
 }
 
 async function search(page: Page, riotId: string) {
-	const form = page.getByRole('banner').getByRole('search');
-	// A textbox, or a combobox on pages that suggest champions (the front page).
-	// The header's box has no button: Enter submits it, as it does without JavaScript.
+	// The header's box, or on the front page, which has none in its header, the
+	// hero's (UN-02). A textbox, or a combobox on pages that suggest champions.
+	// Enter submits either, as it does without JavaScript.
+	const form = page.getByRole('search').first();
 	await form.getByLabel('Riot ID or champion').fill(riotId);
 	await form.getByLabel('Riot ID or champion').press('Enter');
 }

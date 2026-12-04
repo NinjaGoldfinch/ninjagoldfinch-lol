@@ -4,6 +4,8 @@
 	import AnalyticsFilters from '#lib/components/AnalyticsFilters.svelte';
 	import ChampionIcon from '#lib/components/ChampionIcon.svelte';
 	import LowSample from '#lib/components/LowSample.svelte';
+	import WinRateBar from '#lib/components/WinRateBar.svelte';
+	import WinRateCaption from '#lib/components/WinRateCaption.svelte';
 	import { championPath } from '#lib/domain/champion-search.ts';
 	import {
 		LOW_SAMPLE_GAMES,
@@ -12,9 +14,10 @@
 		isLowSample,
 		parseSort,
 		patchLabel,
-		rankScope,
 		rateScope,
+		scopeSentence,
 		sortRows,
+		tableMeta,
 		type ChampionSort
 	} from '#lib/domain/champion-stats.ts';
 	import type { PageProps } from './$types';
@@ -33,7 +36,7 @@
 	const EAGER_ROWS = 15;
 
 	const columns: { sort: ChampionSort; label: string }[] = [
-		{ sort: 'win', label: 'Win rate' },
+		{ sort: 'win', label: 'Win rate vs 50%' },
 		{ sort: 'pick', label: 'Pick rate' },
 		{ sort: 'ban', label: 'Ban rate' }
 	];
@@ -47,10 +50,13 @@
 	<title>Champions · {label}</title>
 </svelte:head>
 
-<h1 class="text-32 font-medium">Champions</h1>
-<p class="mt-1 text-text-2">
-	Ranked Solo/Duo · {rankScope(data.filter.rank)} · {label}
-</p>
+<div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pt-2">
+	<div>
+		<h1 class="text-32 font-medium">Champions</h1>
+		<p class="mt-1 text-text-2">{scopeSentence(data.filter.rank, shownPatch)}</p>
+	</div>
+	<p class="font-mono text-xs text-muted">{tableMeta(rows.length, sort)}</p>
+</div>
 
 <div class="mt-6">
 	<AnalyticsFilters
@@ -59,6 +65,7 @@
 		{shownPatch}
 		patches={data.patches}
 		{sort}
+		version={data.ddragonVersion}
 	/>
 </div>
 
@@ -67,19 +74,21 @@
 		No games recorded for this patch and role{data.filter.rank ? ' in this tier' : ''} yet.
 	</p>
 {:else}
-	<!-- Narrow screens scroll the table inside its box, not the page. -->
-	<div class="mt-4 overflow-x-auto card">
+	<!-- Narrow screens scroll the table inside its card, not the page. Wider,
+	     the card clips without scrolling, so its header row sticks to the
+	     top of the window. -->
+	<div class="mt-4 overflow-x-auto card sm:overflow-clip">
 		<table class="w-full">
 			<caption class="sr-only">Champion win, pick and ban rates, {label}</caption>
-			<thead class="border-b border-border text-left text-xs text-muted">
-				<tr>
-					<th scope="col" class="hidden w-12 px-4 py-2 text-right font-normal sm:table-cell">#</th>
-					<th scope="col" class="px-4 py-2 font-normal">Champion</th>
+			<thead class="sticky top-0 z-10 bg-surface text-left text-xs text-muted">
+				<tr class="h-9 shadow-[inset_0_-1px_0_var(--color-border)]">
+					<th scope="col" class="hidden w-12 px-4 font-normal sm:table-cell">#</th>
+					<th scope="col" class="px-4 font-normal">Champion</th>
 					{#each columns as column (column.sort)}
 						<th
 							scope="col"
 							aria-sort={sort === column.sort ? 'descending' : undefined}
-							class="px-4 py-2 text-right font-normal whitespace-nowrap"
+							class="px-4 text-right font-normal whitespace-nowrap"
 						>
 							<a
 								href="/champions{championQuery(data.filter, column.sort)}"
@@ -92,15 +101,14 @@
 							>
 						</th>
 					{/each}
-					<th scope="col" class="px-4 py-2 text-right font-normal">Games</th>
+					<th scope="col" class="px-4 text-right font-normal">Games</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each rows as row, i (row.id)}
 					{@const low = isLowSample(row.games)}
 					<tr class="h-10 border-b border-border transition-colors last:border-0 hover:bg-text/3">
-						<td
-							class="hidden px-4 py-1 text-right font-mono text-xs text-muted tabular-nums sm:table-cell"
+						<td class="hidden px-4 py-1 font-mono text-xs text-muted tabular-nums sm:table-cell"
 							>{i + 1}</td
 						>
 						<th scope="row" class="px-4 py-1 text-left font-medium">
@@ -126,9 +134,7 @@
 								{/if}
 							</span>
 						</th>
-						<td class="px-4 py-1 text-right tabular-nums {cell('win', low)}"
-							>{formatRate(row.winRate)}</td
-						>
+						<td class="px-4 py-1"><WinRateBar value={row.winRate * 100} muted={low} /></td>
 						<td class="px-4 py-1 text-right tabular-nums {cell('pick', low)}"
 							>{formatRate(row.pickRate)}</td
 						>
@@ -143,7 +149,8 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="mt-3 text-xs text-muted">
+	<p class="mt-3"><WinRateCaption key /></p>
+	<p class="mt-2 text-xs text-muted">
 		From archived ranked games. Each rate counts {rateScope(data.filter.rank)}. Low sample: fewer
 		than {LOW_SAMPLE_GAMES}
 		games, so its rates can swing widely.

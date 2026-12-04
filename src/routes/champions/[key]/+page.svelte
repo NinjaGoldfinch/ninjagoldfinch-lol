@@ -92,7 +92,14 @@
 {/if}
 
 <div class="mt-6">
-	<AnalyticsFilters {path} filter={data.filter} {shownPatch} patches={data.patches} vs={data.vs} />
+	<AnalyticsFilters
+		{path}
+		filter={data.filter}
+		{shownPatch}
+		patches={data.patches}
+		vs={data.vs}
+		version={data.ddragonVersion}
+	/>
 </div>
 
 <div class="mt-6 flex flex-col gap-6">

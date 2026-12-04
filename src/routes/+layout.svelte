@@ -62,9 +62,12 @@
 					>
 				{/each}
 			</nav>
-			<div class="w-full sm:ml-auto sm:w-90">
-				<SearchForm size="compact" {champions} />
-			</div>
+			<!-- The front page's hero has the search; one box at a time (UN-02). -->
+			{#if page.url.pathname !== '/'}
+				<div class="w-full sm:ml-auto sm:w-90">
+					<SearchForm size="compact" {champions} />
+				</div>
+			{/if}
 		</div>
 	</header>
 

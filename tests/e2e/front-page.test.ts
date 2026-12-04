@@ -26,8 +26,10 @@ test.describe('without JavaScript', () => {
 		const main = page.getByRole('main');
 
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Look up any League player');
-		await expect(main.getByText('Patch 16.20', { exact: true })).toBeVisible();
-		await expect(main.getByText('21,159 ranked games analysed')).toBeVisible();
+		// The patch and the games analysed are figures under the search (UN-02).
+		const facts = main.getByRole('term');
+		await expect(facts).toHaveText(['Current patch', 'Ranked games analysed']);
+		await expect(main.getByRole('definition')).toHaveText(['16.20', '21,159']);
 		await expect(
 			main.getByRole('search').getByRole('combobox', { name: 'Riot ID or champion' })
 		).toBeVisible();
@@ -43,7 +45,7 @@ test.describe('without JavaScript', () => {
 			await expect(examples.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
 		}
 
-		const card = page.getByRole('region', { name: 'Top win rate · Ranked Solo' });
+		const card = page.getByRole('region', { name: 'Highest win rate in Ranked Solo' });
 		await expect(card).toContainText('All patches · min. 800 games');
 		const rows = card.locator('tbody').getByRole('row');
 		await expect(rows).toHaveCount(6);
@@ -54,7 +56,7 @@ test.describe('without JavaScript', () => {
 		await expect(rows.first()).toContainText('54.8%');
 		// Its pick and ban rates and games beside the win rate.
 		await expect(rows.first().getByRole('cell')).toHaveText(['1', '54.8%', /%$/, /%$/, /^[\d,]+$/]);
-		await expect(card.getByRole('columnheader', { name: 'Win rate' })).toHaveAttribute(
+		await expect(card.getByRole('columnheader', { name: 'Win rate vs 50%' })).toHaveAttribute(
 			'aria-sort',
 			'descending'
 		);
@@ -86,10 +88,8 @@ test.describe('without JavaScript', () => {
 		await expect(status.getByRole('combobox', { name: 'Region' })).toHaveValue('oce');
 		await expect(status).toContainText('All services running');
 		await expect(status).toContainText('No open incidents or maintenance on Oceania.');
-		await expect(status).toContainText(
-			"From Riot's status feed for Oceania · checked 3 minutes ago"
-		);
-		await expect(status.getByRole('link', { name: "Riot's status page" })).toHaveAttribute(
+		await expect(status).toContainText('Riot status feed for Oceania, checked 3 minutes ago');
+		await expect(status.getByRole('link', { name: 'Status page' })).toHaveAttribute(
 			'href',
 			'https://status.riotgames.com/lol?region=oc1&locale=en_US'
 		);
@@ -122,9 +122,10 @@ test.describe('without JavaScript', () => {
 			'Scheduled maintenance for patch 16.21'
 		);
 		await expect(open.getByRole('listitem').nth(2)).toContainText('Maintenance · scheduled');
-		await expect(status).toContainText('2 incidents · 1 maintenance');
+		// Its maintenance is scheduled, so it is not said to be under way (UN-02).
+		await expect(status).toContainText('2 incidents · 1 scheduled maintenance');
 		await expect(status).not.toContainText('All services running');
-		await expect(status.getByRole('link', { name: "Riot's status page" })).toHaveAttribute(
+		await expect(status.getByRole('link', { name: 'Status page' })).toHaveAttribute(
 			'href',
 			'https://status.riotgames.com/lol?region=kr&locale=en_US'
 		);
@@ -142,8 +143,8 @@ test.describe('without JavaScript', () => {
 
 		const status = page.getByRole('region', { name: 'Server status' });
 		await expect(status).toContainText('Server status is unavailable right now.');
-		await expect(status).not.toContainText("From Riot's status feed");
-		await expect(status.getByRole('link', { name: "Riot's status page" })).toHaveAttribute(
+		await expect(status).not.toContainText('Riot status feed');
+		await expect(status.getByRole('link', { name: 'Status page' })).toHaveAttribute(
 			'href',
 			'https://status.riotgames.com/lol?region=jp1&locale=en_US'
 		);
@@ -163,7 +164,7 @@ test.describe('without JavaScript', () => {
 test.describe('the top-champions card without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
-	const card = (page: Page, heading = 'Top win rate · Ranked Solo') =>
+	const card = (page: Page, heading = 'Highest win rate in Ranked Solo') =>
 		page.getByRole('region', { name: heading });
 
 	test('a role tab shows that role, and every control keeps it', async ({ page }) => {
@@ -179,8 +180,8 @@ test.describe('the top-champions card without JavaScript', () => {
 		await expect(
 			card(page).getByRole('navigation', { name: 'Role' }).getByRole('link', { name: 'Mid' })
 		).toHaveAttribute('aria-current', 'page');
-		// The pill still counts every role.
-		await expect(page.getByText('21,159 ranked games analysed')).toBeVisible();
+		// The figure still counts every role.
+		await expect(page.getByRole('definition').nth(1)).toHaveText('21,159');
 		await expect(card(page).getByRole('link', { name: 'All champions' })).toHaveAttribute(
 			'href',
 			'/champions?role=mid&sort=win'
@@ -228,28 +229,28 @@ test.describe('the top-champions card without JavaScript', () => {
 		await card(page).getByRole('link', { name: 'Ban rate' }).click();
 		await expect(page).toHaveURL('/?sort=ban');
 
-		const banned = card(page, 'Top ban rate · Ranked Solo');
+		const banned = card(page, 'Highest ban rate in Ranked Solo');
 		await expect(banned.getByRole('columnheader', { name: 'Ban rate' })).toHaveAttribute(
 			'aria-sort',
 			'descending'
 		);
-		// #, champion, bar, win, pick, ban, games.
+		// #, champion, win (with its bar), pick, ban, games.
 		const bans = await banned
 			.locator('tbody tr')
-			.evaluateAll((rows) => rows.map((r) => parseFloat(r.children[5]?.textContent ?? '')));
+			.evaluateAll((rows) => rows.map((r) => parseFloat(r.children[4]?.textContent ?? '')));
 		expect(bans).toHaveLength(6);
 		expect(bans).toEqual(bans.toSorted((a, b) => b - a));
 	});
 
 	test('the tier applies with its button, keeping the region and the rest', async ({ page }) => {
 		await page.goto('/?region=kr&sort=pick');
-		const tier = card(page, 'Top pick rate · Ranked Solo').getByRole('form', { name: 'Tier' });
+		const tier = card(page, 'Highest pick rate in Ranked Solo').getByRole('form', { name: 'Tier' });
 		await tier.getByRole('combobox', { name: 'Tier' }).selectOption({ label: 'Emerald+' });
 		await tier.getByRole('button', { name: 'Apply' }).click();
 
 		// The form writes `+` as `%2B`; the page tidies it.
 		await expect(page).toHaveURL('/?region=kr&rank=emerald+&sort=pick');
-		await expect(card(page, 'Top pick rate · Ranked Solo')).toContainText(
+		await expect(card(page, 'Highest pick rate in Ranked Solo')).toContainText(
 			'All patches · Emerald+ · min. 800 games'
 		);
 	});
@@ -280,7 +281,7 @@ test('with JavaScript, a role tab applies in place and keeps the scroll', async 
 	await page.goto('/');
 	await hydrated(page);
 	const mid = page
-		.getByRole('region', { name: 'Top win rate · Ranked Solo' })
+		.getByRole('region', { name: 'Highest win rate in Ranked Solo' })
 		.getByRole('navigation', { name: 'Role' })
 		.getByRole('link', { name: 'Mid' });
 	await mid.evaluate((link) => link.scrollIntoView({ block: 'center' }));
@@ -289,7 +290,7 @@ test('with JavaScript, a role tab applies in place and keeps the scroll', async 
 
 	await mid.click();
 	await expect(page).toHaveURL('/?role=mid');
-	await expect(page.getByRole('region', { name: 'Top win rate · Ranked Solo' })).toContainText(
+	await expect(page.getByRole('region', { name: 'Highest win rate in Ranked Solo' })).toContainText(
 		'All patches · Mid'
 	);
 	expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before / 2);

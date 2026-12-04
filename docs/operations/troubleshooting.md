@@ -223,7 +223,7 @@ If the old patch stays well past that, the refresh is failing, and every request
 
 - `front page: analytics unavailable: <status>`, `front page: games analysed unavailable: <status>`, `front page: status unavailable for <platform>: <status>`: riot-proxy answered with an error, or 503 when it did not answer in 2 s, with a `proxy timeout` or `proxy unreachable` line beside it.
 - `front page: unexpected status payload for <platform>`: riot-proxy passes Riot's payload through, and Riot's shape changed (ADR-071).
-- `front page: patch unavailable:`: no patch or lookups, so no patch pill, no icons and plain names.
+- `front page: patch unavailable:`: no patch or lookups, so no patch figure, no icons and plain names.
 
 `front page: status entries shown with a fallback for <platform>: …` leaves the page cached. It means Riot sent an incident or maintenance without a title or an id: the card shows it as `Incident` or `Maintenance`, not as all clear (ADR-072).
 

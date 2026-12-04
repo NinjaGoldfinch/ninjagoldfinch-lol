@@ -116,9 +116,9 @@ export function topChampions(
 	};
 }
 
-/** The card's heading for its sort. */
+/** The card's heading for its sort: `Highest win rate in Ranked Solo` (UN-02). */
 export function cardHeading(sort: ChampionSort): string {
-	return { win: 'Top win rate', pick: 'Top pick rate', ban: 'Top ban rate' }[sort];
+	return `Highest ${{ win: 'win', pick: 'pick', ban: 'ban' }[sort]} rate in Ranked Solo`;
 }
 
 /** `Patch 16.20 · Mid · Diamond+`: what the rows count, in the card's words. */
@@ -131,21 +131,26 @@ export function cardScope(filter: ChampionFilter, patch: string | null): string 
 	].join(' · ');
 }
 
+/** Percentage points a win-rate bar shows either side of 50 %: it runs from 46 % to 54 %. */
+export const WIN_RATE_SPREAD = 4;
+
 /**
- * A row's bar, in whole percent. Win rates on a fixed scale (`winRateBar`);
- * pick and ban rates against the card's highest, which fills its bar.
+ * A win rate's bar, drawn from the middle of its track (UN-02): to the right
+ * above 50 %, to the left below, `min(|value − 50| / spread, 1) × 50` percent
+ * of the track wide, so it stops at the track's end past `50 ± spread`.
+ * `value` is in percent (52.6). Exactly 50, or not a number, has no width.
  */
-export function rateBar(row: ChampionRow, sort: ChampionSort, rows: ChampionRow[]): number {
-	if (sort === 'win') return winRateBar(row.winRate);
-	const rate = (r: ChampionRow) => (sort === 'pick' ? r.pickRate : r.banRate) ?? 0;
-	const top = Math.max(0, ...rows.map(rate));
-	return top > 0 ? Math.round((rate(row) / top) * 100) : 0;
+export function winRateSpan(
+	value: number,
+	spread = WIN_RATE_SPREAD
+): { side: 'up' | 'down'; width: number } {
+	const off = Number.isFinite(value) && spread > 0 ? value - 50 : 0;
+	return { side: off < 0 ? 'down' : 'up', width: Math.min(Math.abs(off) / spread, 1) * 50 };
 }
 
-/** The bar behind a win rate, in whole percent: 0 at `lo` (45 %), 100 at `hi` (60 %), clamped. */
-export function winRateBar(winRate: number, lo = 0.45, hi = 0.6): number {
-	const share = (winRate - lo) / (hi - lo);
-	return Math.round(Math.min(1, Math.max(0, share)) * 100);
+/** `Bars run from 46% to 54% win rate, the lavender line marks 50%`: the caption under a table of bars. */
+export function winRateCaption(spread = WIN_RATE_SPREAD): string {
+	return `Bars run from ${50 - spread}% to ${50 + spread}% win rate, the lavender line marks 50%`;
 }
 
 /** Players in a Summoner's Rift game: five a side. */
@@ -421,9 +426,17 @@ export function statusHeadline(status: StatusView): string {
 	if (allRunning(status)) return 'All services running';
 	const count = (n: number, one: string, many: string) =>
 		n === 0 ? [] : [`${n} ${n === 1 ? one : many}`];
+	// A maintenance says what Riot says of it: under way, scheduled, or
+	// neither when its state is missing or unknown (ADR-078). Never more.
+	const maintenances = status.entries.filter((e) => e.kind === 'Maintenance');
+	const inProgress = maintenances.filter((e) => e.state === 'in progress').length;
+	const scheduled = maintenances.filter((e) => e.state === 'scheduled').length;
+	const other = status.maintenances - inProgress - scheduled;
 	return [
 		...count(status.incidents, 'incident', 'incidents'),
-		...count(status.maintenances, 'maintenance', 'maintenances')
+		...count(inProgress, 'maintenance in progress', 'maintenances in progress'),
+		...count(other, 'maintenance', 'maintenances'),
+		...count(scheduled, 'scheduled maintenance', 'scheduled maintenances')
 	].join(' · ');
 }
 

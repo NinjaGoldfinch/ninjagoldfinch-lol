@@ -25,7 +25,10 @@ test.describe('without JavaScript', () => {
 		await expect(page).toHaveURL('/champions');
 
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Champions');
-		await expect(page.getByRole('main')).toContainText('every region and tier · All patches');
+		await expect(page.getByRole('main')).toContainText(
+			'Ranked Solo/Duo across every region and tier, all patches'
+		);
+		await expect(page.getByRole('main')).toContainText('173 champions · sorted by pick rate');
 		await expect(page.getByRole('combobox', { name: 'Patch' })).toHaveValue('all');
 		await expect(page.getByRole('link', { name: 'All roles' })).toHaveAttribute(
 			'aria-current',
@@ -93,7 +96,7 @@ test.describe('without JavaScript', () => {
 		await expect(page).toHaveURL('/champions?rank=emerald+');
 		await expect(page.getByRole('combobox', { name: 'Tier' })).toHaveValue('emerald+');
 		await expect(page.getByRole('main')).toContainText(
-			'Ranked Solo/Duo · every region · Emerald+ · All patches'
+			'Ranked Solo/Duo across every region, Emerald+, all patches'
 		);
 		// riot-proxy's minTier=EMERALD table (synthetic: its 40 most played champions).
 		await expect(page.getByRole('table').locator('tbody tr')).toHaveCount(40);

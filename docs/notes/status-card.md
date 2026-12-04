@@ -6,14 +6,14 @@ The site reads Riot's status only through riot-proxy's `GET /v1/lol/status/{plat
 
 ## What the feed holds, and what the card used
 
-| In `PlatformDataDto`                                                 | Before FP-04                   | FP-04                                                                |
-| -------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------- |
-| `incidents[]`, `maintenances[]`: `id`, `titles[]`                    | Shown                          | Shown, worst first, under a count: `2 incidents · 1 maintenance`     |
-| `incident_severity`, `maintenance_status`                            | Shown as a label, one red dot  | Label, and a dot per tone: red, amber, grey, lavender                |
-| `updates[]`: `translations[]`, `publish`, `created_at`, `updated_at` | Not read                       | The newest published update's text, under its entry (three lines)    |
-| `updated_at`, `created_at`                                           | `updated_at` parsed, not shown | `updated 3 hours ago`, or `opened …` for an entry never updated      |
-| `platforms[]` (`windows`, `macos`, …), `archive_at`, `locales`       | Not read                       | Not read                                                             |
-| Anything when nothing is open                                        | The feed has two empty lists   | The all-clear state fills the card; a link to Riot's own status page |
+| In `PlatformDataDto`                                                 | Before FP-04                   | FP-04                                                                                                                                                               |
+| -------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `incidents[]`, `maintenances[]`: `id`, `titles[]`                    | Shown                          | Shown, worst first, under a count: `2 incidents · 1 scheduled maintenance` (UN-02: a maintenance is called in progress or scheduled only when Riot's state says so) |
+| `incident_severity`, `maintenance_status`                            | Shown as a label, one red dot  | Label, and a dot per tone: red, amber, grey, lavender                                                                                                               |
+| `updates[]`: `translations[]`, `publish`, `created_at`, `updated_at` | Not read                       | The newest published update's text, under its entry (three lines)                                                                                                   |
+| `updated_at`, `created_at`                                           | `updated_at` parsed, not shown | `updated 3 hours ago`, or `opened …` for an entry never updated                                                                                                     |
+| `platforms[]` (`windows`, `macos`, …), `archive_at`, `locales`       | Not read                       | Not read                                                                                                                                                            |
+| Anything when nothing is open                                        | The feed has two empty lists   | The all-clear state fills the card; a link to Riot's own status page                                                                                                |
 
 The feed has no per-service rows, no history, no other platforms, and no start time for a scheduled maintenance (Riot writes it into the update's text, which FP-04 now shows).
 
@@ -77,7 +77,7 @@ RP-6 (7D and 30D) is not among the answers: it was written after the requests we
 
 - `totalMatches` is always present. Without `tier`, every match in the slice (platform, queue, patch); with `minTier`, the matches with a player at or above it; with `tier`, the matches with a player at it. It covers every role and side, `limit` and `minGames` do not change it, and it is 0 when there is no patch.
 - `totalGames` is unchanged: the participant games over the rows _returned_, after `limit` and `minGames`. Dividing it by ten (ADR-074) depends on both and only approximates matches, so it goes.
-- The pill keeps reading the default slice, with its own call when the top-win-rate card is filtered (ADR-077, in #152): it shows that call's `totalMatches`.
+- The games-analysed figure keeps reading the default slice, with its own call when the top-win-rate card is filtered (ADR-077, in #152): it shows that call's `totalMatches`.
 - The champions routes' `ETag`s change once with the new shape; cached copies are fetched again once.
 
 ### RP-1 in detail

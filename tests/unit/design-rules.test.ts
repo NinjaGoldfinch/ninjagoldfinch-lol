@@ -51,8 +51,15 @@ describe('src/ keeps to the brief', () => {
 		expect(hits(pattern)).toEqual([]);
 	});
 
-	it('uses the lavender utilities only for the logo mark (the layout) and the shared styles', () => {
-		const allowed = new Set(['src/routes/+layout.svelte', 'src/app.css']);
+	it('uses the lavender utilities only for the logo mark, the win-rate bars and the shared styles', () => {
+		// The layout's logo mark, the bars' line at 50 % and its key in their
+		// caption (UN-02), and the primary button and focus ring in src/app.css.
+		const allowed = new Set([
+			'src/routes/+layout.svelte',
+			'src/lib/components/WinRateBar.svelte',
+			'src/lib/components/WinRateCaption.svelte',
+			'src/app.css'
+		]);
 		expect(
 			hits(
 				/\b(text|bg|border|ring|outline|fill|stroke|decoration)-accent\b|--color-accent\)/,

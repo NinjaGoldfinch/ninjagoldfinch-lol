@@ -53,7 +53,7 @@
 	}
 </script>
 
-<section aria-labelledby={id} class="flex flex-col card p-5">
+<section aria-labelledby={id} class="flex flex-col self-start card p-5">
 	<div class="flex items-center justify-between gap-3">
 		<h2 {id} class="text-base font-medium">Server status</h2>
 		<RegionPicker {region} {keep} />
@@ -61,7 +61,7 @@
 	{#if status === null}
 		<p class="mt-4 text-muted">Server status is unavailable right now.</p>
 	{:else if allRunning(status)}
-		<div class="flex grow flex-col items-center justify-center py-6 text-center">
+		<div class="flex flex-col items-center py-6 text-center">
 			<span
 				class="flex size-10 items-center justify-center rounded-full bg-ok/15"
 				aria-hidden="true"
@@ -79,39 +79,37 @@
 			{/if}
 			<span class="text-text-2">{statusHeadline(status)}</span>
 		</p>
-		<ul
-			class="mt-3 space-y-3 border-t border-border pt-3"
-			aria-label="Open incidents and maintenances"
-		>
+		<ul class="mt-3 space-y-2" aria-label="Open incidents and maintenances">
 			{#each status.entries as entry (entry.key)}
-				<li class="flex gap-2">
-					<span class="flex h-5 shrink-0 items-center" aria-hidden="true"
-						><span class="size-2 rounded-full {DOT[entry.tone]}"></span></span
-					>
-					<span class="min-w-0">
-						<span class="block font-medium">{entry.title}</span>
-						<span class="block text-xs text-muted">{detail(entry)}</span>
-						{#if entry.update !== null}
-							<span class="mt-1 line-clamp-3 text-13 text-text-2">{entry.update}</span>
+				<li class="rounded-md bg-raised p-4 ring-1 ring-border ring-inset">
+					<span class="flex items-center gap-2">
+						{#if status.entries.length > 1}
+							<span class="size-2 shrink-0 rounded-full {DOT[entry.tone]}" aria-hidden="true"
+							></span>
 						{/if}
+						<span class="text-15 font-medium">{entry.title}</span>
 					</span>
+					<span class="mt-1 block text-xs text-muted">{detail(entry)}</span>
+					{#if entry.update !== null}
+						<span class="mt-2 line-clamp-3 text-text-2">{entry.update}</span>
+					{/if}
 				</li>
 			{/each}
 		</ul>
 	{/if}
-	<div class="mt-auto pt-4">
+	<div class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 		{#if status !== null}
-			<p class="text-xs text-muted">
-				From Riot's status feed for {region.label}{checkedSeconds !== null
-					? ` · checked ${formatAge(checkedSeconds)}`
+			<span class="text-xs text-muted">
+				Riot status feed for {region.label}{checkedSeconds !== null
+					? `, checked ${formatAge(checkedSeconds)}`
 					: ''}
-			</p>
+			</span>
 		{/if}
 		<a
 			href={statusPage}
 			rel="external noreferrer"
-			class="mt-2 inline-flex items-center gap-1 text-text-2 hover:text-text"
-			>Riot's status page<ArrowUpRight /></a
+			class="ml-auto inline-flex items-center gap-1 text-text-2 transition-colors hover:text-text"
+			>Status page<ArrowUpRight /></a
 		>
 	</div>
 </section>

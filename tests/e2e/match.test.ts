@@ -505,15 +505,20 @@ for (const [width, oneLine] of [
 		await expect(items.getByRole('listitem')).toHaveCount(7);
 		await items.evaluate((list) => {
 			const last = list.lastElementChild;
-			if (last) list.append(last.cloneNode(true));
+			// A copy of the trinket's slot, without the trinket's extra gap.
+			const copy = last?.cloneNode(true);
+			if (copy instanceof Element) {
+				copy.removeAttribute('class');
+				list.append(copy);
+			}
 		});
 
 		const box = await row.boundingBox();
 		const list = await items.boundingBox();
 		const link = await row.getByRole('link', { name: 'Details of this match' }).boundingBox();
 		if (!box || !list || !link) throw new Error('row not laid out');
-		// Eight 34px icons with 4px between them, none squeezed.
-		expect(list.width).toBe(8 * 34 + 7 * 4);
+		// Eight 34px icons with 4px between them, and 4px more before the trinket (UN-02).
+		expect(list.width).toBe(8 * 34 + 7 * 4 + 4);
 		expect(link.y).toBeLessThan(list.y + list.height);
 		expect(link.x).toBeGreaterThan(list.x + list.width);
 		// One line is under 100px tall; a second line takes it past that.

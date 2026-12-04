@@ -3,8 +3,10 @@ import { expect, test } from '@playwright/test';
 const LEGAL = "ninjagoldfinch.lol isn't endorsed by Riot Games";
 
 test('every page has the search form and the Riot legal notice', async ({ page }) => {
+	// The front page's search is its hero's, and the header has none there (UN-02).
 	await page.goto('/');
-	const search = page.getByRole('banner').getByRole('search');
+	await expect(page.getByRole('banner').getByRole('search')).toHaveCount(0);
+	const search = page.getByRole('main').getByRole('search');
 	// A Riot ID names its own region (ADR-037), so there is nothing to pick.
 	await expect(search.getByRole('combobox', { name: 'Region' })).toHaveCount(0);
 	// The front page suggests champions, so its box is a combobox.
@@ -86,7 +88,7 @@ test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
 	test('the layout still renders', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/champions');
 		await expect(page.getByRole('banner').getByRole('search')).toBeVisible();
 		await expect(page.locator('footer')).toContainText(LEGAL);
 		await expect(page.locator('html')).not.toHaveAttribute('data-hydrated');

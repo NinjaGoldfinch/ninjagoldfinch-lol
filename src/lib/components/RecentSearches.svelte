@@ -33,7 +33,7 @@
 </script>
 
 {#if recent.length > 0}
-	<section class="mt-10" aria-labelledby="recent-searches">
+	<section class="mb-12" aria-labelledby="recent-searches">
 		<h2 id="recent-searches" class="text-base font-medium">Recent searches</h2>
 		<ul class="mt-3 grid gap-2 sm:grid-cols-2">
 			{#each recent as r (riotIdKey(r))}
