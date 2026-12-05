@@ -101,7 +101,7 @@ Owner request 2026-12-05: build the design review in `docs/design/unslop/BRIEF.m
 - [x] UN-02 Phase 2, pages and the win-rate bar: `WinRateBar`, the tables, segmented controls and selects, and `/`, `/champions` and the profile page as in `reference/after-*.png` (ADR-082) — #166
 - [x] UN-03 Phase 3a, blank icons on `/champions`: the first 15 rows' icons eager with `fetchpriority="high"`, the rest lazy, every icon with its `width` and `height`; `docs/design/unslop/` committed (ADR-080) — #164
 - [x] UN-04 Phase 3b, server status beside the hero on `/`, the board below it at full width, stacked below about 1024px (ADR-083) — #167
-- [x] UN-05 Phase 3c, the profile's rank block: tier emblem, LP bar, record and the last ten Ranked Solo/Duo games (ADR-084) — #168
+- [x] UN-05 Phase 3c, the profile's rank block: tier emblem, LP bar, record and the last ten Ranked Solo/Duo games (ADR-084) — #168, merged into #167's branch, so it reached `main` in #167's squash commit (90eb2e3) with UN-04
 
 ## RV — fixes from the code review of 2026-11-03
 
