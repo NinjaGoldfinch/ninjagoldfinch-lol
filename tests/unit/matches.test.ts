@@ -24,6 +24,7 @@ describe('toMatchRows', () => {
 		expect(rows[0]).toEqual({
 			matchId: 'OC1_712351051',
 			queue: 'Ranked Solo',
+			queueId: 420,
 			playedAgo: '2 hours ago',
 			duration: 1952,
 			ddragonVersion: '16.20.1',

@@ -1392,3 +1392,42 @@ Date: 2026-12-05 · Task: UN-02 (owner, 2026-12-05; follows ADR-081)
 
 - `tests/e2e/design.test.ts` adds: each bar's track, origin, width within a pixel of the formula and its line at 50 % in lavender, on every `/champions` row; rows of 44px on `/`, 40px on `/champions` and 88px on a profile at 1440px; the sticky header row; one search box per page. Its lavender check allows the bars' line and key. `tests/unit/front-page.test.ts` tests `winRateSpan`, `winRateCaption`, the heading and the headline by maintenance state; `tests/unit/champion-stats.test.ts` tests `scopeSentence` and `tableMeta`. Tests that pinned the old copy changed with it.
 - The front page's tier select wraps under the role control while the board is two thirds wide; phase 3b (UN-04) gives it the full width. The profile's rank card keeps phase 1's look until phase 3c (UN-05).
+
+## ADR-083: the server status beside the hero (phase 3b)
+
+Date: 2026-12-05 · Task: UN-04 (owner, 2026-12-05; follows ADR-082)
+
+**Context.** Phase 3b of the unslop brief moves the front page's server status card up beside the hero, as `reference/after-home.png` has it, and the top-win-rate board below at the page's full width. Until now the board took two thirds of a row and the status card the third (ADR-076), which left the board's tier select wrapping under its role control (ADR-082).
+
+**Decision.**
+
+- **The hero is a two-column grid** from `lg` (1024px) up: `minmax(0,7fr) minmax(0,5fr)` with a 48px gap, items centred vertically. The headline, search, "Try" line and figures are on the left, the status card on the right.
+- **The board follows at full width**, after the recent searches when there are any.
+- **Below 1024px they stack**: the hero text, then the status card, then the board, each full width.
+- The status card no longer pins itself to the top of its cell (ADR-082's `self-start`); the grid centres it.
+
+**Consequences.**
+
+- The board's controls fit one row at 1440px, the tier select at its right end.
+- `tests/e2e/design.test.ts` checks both layouts: at 1440px the card is right of the search and level with it, and the board is below both at the content's full width; at 1000px the three are stacked in order. The narrow-screen region-picker test uses a 480px-tall window, so the picker, now right under the hero, still starts below the fold.
+
+## ADR-084: the profile's rank block, with emblems kept in `static/` (phase 3c)
+
+Date: 2026-12-05 · Task: UN-05 (owner, 2026-12-05; follows ADR-083)
+
+**Context.** Phase 3c of the unslop brief replaces the profile's rank card with the block in `reference/after-profile.png`: the tier's emblem, the tier and LP, a bar of the LP through the division, the record, and the last ten games. Every value in it is already on the page. The brief asks for the emblems to be cropped and kept in `static/`, not hotlinked.
+
+**Decision.**
+
+- **Emblems.** CommunityDragon's `rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-{tier}.png` for the ten tiers, downloaded once on 2026-12-05. The files are 1280 × 720 or 2560 × 1440 with the emblem in the middle; each is cropped to one centre square, the same share of the image for every tier (the largest emblem's extent plus 4 %), so the tiers keep their relative sizes, and saved at 176px, twice the 88px it is drawn at. They are in `static/ranked-emblems/`, about 260 kB in all, served by the site; `rankEmblemUrl` in `src/lib/assets.ts` names them. Updating them is a manual step, as their art rarely changes.
+- **The block** (`RankBlock`, replacing `RankBadge`): the queue in 13px muted; the emblem at 88px overlapping its box, the tier at 24/32 and the LP in mono 14px lavender; a 4px LP bar in lavender to the LP, with "0" and "{100 − LP} LP to {next division}" under it (`lpProgress`: Emerald III → Emerald II, Emerald I → Diamond IV, Diamond I → Master); a hairline, then "568W 564L" and "50% win rate" in `text-2`. From Master up there are no divisions, so there is no bar, only the LP. The bar is a `meter` with its LP as the value.
+- **The newest games.** For Solo/Duo only, a strip of 20px cells, newest first: a win in the win colour at 70 % over the card, a loss in the loss colour at 65 %, a remake raised and ringed; each has a `title` and screen-reader text. It is built from the Ranked Solo/Duo matches on the page (`recentSoloResults`, queue 420, from a `queueId` now on each match row), fewer than ten when the page has fewer. It is shown only when the page holds the player's newest games: the first page, with no champion filter and the queue filter off or on Solo/Duo. On a later page or under another filter "last 10 games" would be false, so the strip is left out.
+- **Flex** gets the same block without the strip. **Unranked** players keep today's state in the block's card: the queue and "Unranked". A rank that could not be loaded says so in a card.
+- **The section's "Rank" heading is for screen readers only**: each block names its queue, as the reference shows.
+- **Lavender** is also allowed on the LP and its bar, as the brief lists.
+
+**Consequences.**
+
+- The site serves images of its own for the first time: ten PNGs from `static/`, same origin, so the CSP's `img-src 'self'` covers them. `docs/architecture/decisions/0011-images-from-public-cdns.md` notes the exception.
+- `tests/unit/rank-block.test.ts` renders the block: the emblem's URL, the text, the meter's value and width, no bar for Master, one named cell per game, no strip without games, no image for an unknown tier. `tests/unit/ranks.test.ts` tests `lpProgress` and `recentSoloResults`; `tests/unit/assets.test.ts` checks a file exists for every tier. `tests/e2e/design.test.ts` checks the profile: the emblem loads from the site, the meter reads 67, the strip matches the page's first ten results, and it is absent on page 2, with a champion filter and with the Flex filter.
+- `docs/_meta/check-openapi-paths.py` compares top-level names under `static/` with the spec's paths, so it reports `/ranked-emblems` beside the two `/api/*` routes it already reports; the spec documents `/ranked-emblems/emblem-{tier}.png`.

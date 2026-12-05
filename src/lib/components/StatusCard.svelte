@@ -53,7 +53,7 @@
 	}
 </script>
 
-<section aria-labelledby={id} class="flex flex-col self-start card p-5">
+<section aria-labelledby={id} class="flex flex-col card p-5">
 	<div class="flex items-center justify-between gap-3">
 		<h2 {id} class="text-base font-medium">Server status</h2>
 		<RegionPicker {region} {keep} />

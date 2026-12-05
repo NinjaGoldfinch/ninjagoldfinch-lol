@@ -361,7 +361,8 @@ test('with JavaScript, choosing a region applies it at once', async ({ page }) =
 });
 
 test('on a narrow screen, choosing a region keeps the scroll', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 700 });
+	// Short enough that the picker, now just under the hero (UN-04), is below the fold.
+	await page.setViewportSize({ width: 390, height: 480 });
 	await page.goto('/');
 	await hydrated(page);
 	const picker = page
