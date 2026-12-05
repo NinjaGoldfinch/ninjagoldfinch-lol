@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import {
@@ -10,7 +12,9 @@ import {
 	statShardIconUrl,
 	profileIconUrl,
 	runeIconUrl,
-	summonerSpellIconUrl
+	summonerSpellIconUrl,
+	RANK_EMBLEM_TIERS,
+	rankEmblemUrl
 } from '#lib/assets.ts';
 import ChampionIcon from '#lib/components/ChampionIcon.svelte';
 
@@ -91,5 +95,21 @@ describe('image origins', () => {
 		expect(new URL(championIconUrl('16.20.1', 'Ahri')).origin).toBe(DDRAGON_ORIGIN);
 		expect(new URL(laneIconUrl('16.20.1', 'MIDDLE') ?? '').origin).toBe(CDRAGON_ORIGIN);
 		expect(new URL(statShardIconUrl('16.20.1', 'perk-images/x.png')).origin).toBe(CDRAGON_ORIGIN);
+	});
+});
+
+describe('rank emblems', () => {
+	it('are served by the site, one per tier, from static/', () => {
+		expect(rankEmblemUrl('emerald')).toBe('/ranked-emblems/emblem-emerald.png');
+		for (const tier of RANK_EMBLEM_TIERS) {
+			const url = rankEmblemUrl(tier);
+			expect(url, tier).toBeDefined();
+			expect(existsSync(join(import.meta.dirname, '../../static', url ?? '')), tier).toBe(true);
+		}
+	});
+
+	it('has none for a tier it does not know', () => {
+		expect(rankEmblemUrl('unranked')).toBeUndefined();
+		expect(rankEmblemUrl('../favicon')).toBeUndefined();
 	});
 });

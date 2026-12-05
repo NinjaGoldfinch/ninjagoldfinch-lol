@@ -71,3 +71,28 @@ export function laneIconUrl(patch: string, position: string): string | undefined
 	if (!(position in LANES)) return undefined;
 	return `${CDRAGON}/${segment(majorMinor(patch))}/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-${position.toLowerCase()}.png`;
 }
+
+/** The tiers with an emblem in `static/ranked-emblems/`, lowest first (UN-05). */
+export const RANK_EMBLEM_TIERS = [
+	'iron',
+	'bronze',
+	'silver',
+	'gold',
+	'platinum',
+	'emerald',
+	'diamond',
+	'master',
+	'grandmaster',
+	'challenger'
+] as const;
+
+/**
+ * A tier's emblem (`emerald`), served by the site: CommunityDragon's
+ * `ranked-emblem/emblem-{tier}.png`, cropped once to its centre and kept in
+ * `static/`, not hotlinked (ADR-084). undefined for a tier without one.
+ */
+export function rankEmblemUrl(tierKey: string): string | undefined {
+	return (RANK_EMBLEM_TIERS as readonly string[]).includes(tierKey)
+		? `/ranked-emblems/emblem-${tierKey}.png`
+		: undefined;
+}

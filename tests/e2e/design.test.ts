@@ -63,7 +63,7 @@ test('the fonts are served by the site itself', async ({ page }) => {
 	for (const url of fonts) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
 });
 
-test('lavender is only on the logo mark, the Search button and the win-rate bars', async ({
+test('lavender is only on the logo mark, the Search button, the win-rate bars and the LP', async ({
 	page
 }) => {
 	for (const path of PAGES) {
@@ -88,7 +88,9 @@ test('lavender is only on the logo mark, the Search button and the win-rate bars
 				// The primary action.
 				(el.tagName === 'BUTTON' && el.textContent?.trim() === 'Search') ||
 				// The win-rate bars' line at 50 %, and its key in their caption (UN-02).
-				el.closest('[data-win-rate-bar], [data-win-rate-key]') !== null;
+				el.closest('[data-win-rate-bar], [data-win-rate-key]') !== null ||
+				// The LP and the LP bar in the rank block (UN-05).
+				el.closest('[data-lp]') !== null;
 			return [...document.querySelectorAll('*')].flatMap((el) => {
 				if (allowed(el)) return [];
 				const style = getComputedStyle(el);
@@ -255,4 +257,34 @@ test('the server status sits beside the hero, the board below at full width; sta
 	expect(b.status.y).toBeGreaterThan(b.search.y + b.search.height);
 	expect(b.board.y).toBeGreaterThan(b.status.y + b.status.height);
 	expect(b.status.width).toBe(b.board.width);
+});
+
+// UN-05, the brief's phase 3c.
+
+test("the rank block: the site's own emblem, the LP bar and the newest Solo/Duo games", async ({
+	page
+}) => {
+	await page.goto('/summoner/NinjaGoldfinch-OCENZ');
+	const rank = page.getByRole('region', { name: 'Rank' });
+	const emblem = rank.locator('img');
+	await expect(emblem).toHaveAttribute('src', '/ranked-emblems/emblem-emerald.png');
+	expect(await emblem.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+	await expect(rank.getByRole('meter')).toHaveAttribute('aria-valuenow', '67');
+
+	// Every match on the fixture's first page is Ranked Solo/Duo, newest first.
+	const rows = page.getByRole('region', { name: 'Recent matches' }).getByRole('article');
+	const results = await rows.evaluateAll((articles) =>
+		articles.map((a) => a.getAttribute('aria-label')?.split(' as ')[0])
+	);
+	const strip = rank.getByRole('list', { name: /Ranked Solo\/Duo games, newest first/ });
+	await expect(strip.getByRole('listitem')).toHaveText(results.slice(0, 10).map((r) => r ?? ''));
+});
+
+test('the strip is left out when the page does not hold the newest games', async ({ page }) => {
+	for (const query of ['?page=2', '?champion=234', '?queue=440']) {
+		await page.goto(`/summoner/NinjaGoldfinch-OCENZ${query}`);
+		const rank = page.getByRole('region', { name: 'Rank' });
+		await expect(rank, query).toContainText('Emerald III');
+		await expect(rank.getByRole('list'), query).toHaveCount(0);
+	}
 });

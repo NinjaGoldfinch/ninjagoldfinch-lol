@@ -471,6 +471,39 @@ paths:
             text/plain:
               schema:
                 type: string
+  /ranked-emblems/emblem-{tier}.png:
+    get:
+      tags: [pages]
+      operationId: getRankEmblem
+      summary: Static rank emblem
+      description: One per tier, cropped once from CommunityDragon's `ranked-emblem` art and kept in `static/ranked-emblems/` (ADR-084).
+      parameters:
+        - name: tier
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              [
+                iron,
+                bronze,
+                silver,
+                gold,
+                platinum,
+                emerald,
+                diamond,
+                master,
+                grandmaster,
+                challenger
+              ]
+      responses:
+        '200':
+          description: The emblem, 176 by 176
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
 components:
   parameters:
     RiotId:

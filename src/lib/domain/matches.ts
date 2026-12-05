@@ -10,6 +10,8 @@ export interface MatchRow {
 	matchId: string;
 	/** Short queue name, e.g. `Ranked Solo`. */
 	queue: string;
+	/** Riot's queue id, `420` for Ranked Solo/Duo; null when riot-proxy lacks it. */
+	queueId: number | null;
 	/** When the game started, in words, as of when the page was built. */
 	playedAgo: string | null;
 	/** Seconds. */
@@ -57,6 +59,7 @@ export function toMatchRows(
 			{
 				matchId: m.matchId,
 				queue: queueName(names, queueId),
+				queueId,
 				playedAgo: m.gameCreation == null ? null : formatAge((now - m.gameCreation) / 1000),
 				duration: m.gameDuration ?? null,
 				ddragonVersion: m.ddragonVersion ?? null,
