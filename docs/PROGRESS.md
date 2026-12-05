@@ -92,6 +92,7 @@ Exit check (amended in ADR-011): a profile with a page of matches (10) renders i
 - [x] FIX-23 Top-win-rate card: a loader test pins ADR-077's single analytics call, `patch=all`, for the default view with `/champions`' `DEFAULT_PATCH` at `newest`, through #156's `championStatsWithDefault`, now a shared test helper; `api/pagination-filtering-and-versioning.md` documents `/`'s query: its parameters, values and defaults, the canonical order and the 307 to it (ADR-071, ADR-077; owner's review of #156)
 - [x] FIX-24 The doc counts FIX-19 corrected are checked by a test: the fixture count in `workflows/testing.md` and `workflows/development-setup.md` against the mock's `loadFixtures()`, and `integration/contract.md`'s spelled-out routes used against its table's rows and the spec's paths (`tests/unit/doc-counts.test.ts`); FIX-19 to FIX-21's PR numbers (owner's review of #154)
 - [x] FIX-25 `robots.txt` disallows `/summoner/` and `/match/` for every crawler and leaves the rest crawlable, after a search crawler walked profile pages from 2026-11-25 and each new player queued a history walk in riot-proxy; pinned by `tests/unit/robots.test.ts` (ADR-079; owner, 2026-12-02) — #163
+- [x] FIX-26 The server status card's footer: a long region name (Southeast Asia) wrapped it, and the Status page link fell onto a line of its own beside the hero; the caption now wraps in its own column with the link level with its last line, pinned at 390, 1024, 1280 and 1440px by `tests/e2e/design.test.ts` (owner, 2026-12-05) — #171
 
 ## UN — the unslop design pass
 

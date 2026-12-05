@@ -97,9 +97,11 @@
 			{/each}
 		</ul>
 	{/if}
-	<div class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+	<!-- The caption wraps in its own column, so a long region name never pushes
+	     the link onto a line of its own; the link sits level with its last line (FIX-26). -->
+	<div class="mt-4 flex items-end justify-between gap-3">
 		{#if status !== null}
-			<span class="text-xs text-muted">
+			<span class="min-w-0 text-xs text-muted">
 				Riot status feed for {region.label}{checkedSeconds !== null
 					? `, checked ${formatAge(checkedSeconds)}`
 					: ''}
@@ -108,7 +110,7 @@
 		<a
 			href={statusPage}
 			rel="external noreferrer"
-			class="ml-auto inline-flex items-center gap-1 text-text-2 transition-colors hover:text-text"
+			class="ml-auto inline-flex shrink-0 items-center gap-1 text-text-2 transition-colors hover:text-text"
 			>Status page<ArrowUpRight /></a
 		>
 	</div>

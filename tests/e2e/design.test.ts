@@ -288,3 +288,22 @@ test('the strip is left out when the page does not hold the newest games', async
 		await expect(rank.getByRole('list'), query).toHaveCount(0);
 	}
 });
+
+// FIX-26: a long region name wrapped the status card's footer, and its link
+// fell onto a line of its own.
+
+test("the status card's link stays beside its caption, however long the region's name", async ({
+	page
+}) => {
+	for (const width of [390, 1024, 1280, 1440]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/?region=kr');
+		const status = page.getByRole('region', { name: 'Server status' });
+		const caption = await status.getByText(/^Riot status feed for Korea/).boundingBox();
+		const link = await status.getByRole('link', { name: 'Status page' }).boundingBox();
+		if (!caption || !link) throw new Error('not laid out');
+		// To the right of the caption, and not below its last line.
+		expect(link.x, `${width}px`).toBeGreaterThanOrEqual(caption.x + caption.width);
+		expect(link.y + link.height, `${width}px`).toBeLessThanOrEqual(caption.y + caption.height + 1);
+	}
+});
