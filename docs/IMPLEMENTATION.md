@@ -269,6 +269,7 @@ v1 is seven routes. Every page renders on the server and works without client Ja
 | `/champions/[key]` | Champion detail: builds, runes, matchups | Champion analytics | 4 |
 | `/about` | What the site is, data freshness, legal text | None | 1 |
 | `/healthz` | Liveness for Caddy and uptime checks | None | 1 |
+| `/kage` | Redirects (307, not cached) to Kage on `https://kagerec.gg/` (ADR-085) | None | K1-49 |
 
 **URL conventions**
 

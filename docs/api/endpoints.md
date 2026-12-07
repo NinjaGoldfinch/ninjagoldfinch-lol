@@ -205,6 +205,18 @@ cache-control: no-store
 location: /champions/ahri?rank=emerald+
 ```
 
+## Kage
+
+### `GET /kage`
+
+Handler `src/routes/kage/+server.ts`. `307` to `https://kagerec.gg/` with `Cache-Control: no-store`; the query string is dropped. `HEAD` answers the same. `/kage/` reaches it through SvelteKit's own `308` to `/kage`; anything else under `/kage/` is not found (ADR-085).
+
+```
+HTTP/1.1 307 Temporary Redirect
+location: https://kagerec.gg/
+cache-control: no-store
+```
+
 ## Unknown paths
 
 Any other path is a SvelteKit `404` page with `Cache-Control: public, s-maxage=60` (set by `src/hooks.server.ts:20-32`).
