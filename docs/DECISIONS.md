@@ -1431,3 +1431,21 @@ Date: 2026-12-05 · Task: UN-05 (owner, 2026-12-05; follows ADR-083)
 - The site serves images of its own for the first time: ten PNGs from `static/`, same origin, so the CSP's `img-src 'self'` covers them. `docs/architecture/decisions/0011-images-from-public-cdns.md` notes the exception.
 - `tests/unit/rank-block.test.ts` renders the block: the emblem's URL, the text, the meter's value and width, no bar for Master, one named cell per game, no strip without games, no image for an unknown tier. `tests/unit/ranks.test.ts` tests `lpProgress` and `recentSoloResults`; `tests/unit/assets.test.ts` checks a file exists for every tier. `tests/e2e/design.test.ts` checks the profile: the emblem loads from the site, the meter reads 67, the strip matches the page's first ten results, and it is absent on page 2, with a champion filter and with the Flex filter.
 - `docs/_meta/check-openapi-paths.py` compares top-level names under `static/` with the spec's paths, so it reports `/ranked-emblems` beside the two `/api/*` routes it already reports; the spec documents `/ranked-emblems/emblem-{tier}.png`.
+
+## ADR-085: /kage and the footer link to Kage on kagerec.gg
+
+Date: 2026-12-07 · Task: K1-49 (Kage plan, NinjaGoldfinch/kage-plan)
+
+**Context.** Kage's pages are a separate web app on kagerec.gg (Kage ADR 0014). This site only links to it.
+
+**Decision.**
+
+- **`GET /kage` is a 307 to `https://kagerec.gg/`**, query dropped, `Cache-Control: no-store` from `cacheControl('none')`. Temporary, because the owner may point `/kage` elsewhere and a permanent redirect stays cached in browsers. ADR-037's 308 is for this site's own old URLs, not links to another product. `HEAD` is answered from `GET`. `/kage/` gets SvelteKit's own 308 to `/kage` first, as every route does.
+- **An endpoint (`+server.ts`), not a page load.** There is nothing to render, so no page node and no `/kage/__data.json`. `redirect()` refuses an external URL without `{ external }` and a thrown redirect drops `setHeaders`, while a `Response` carries its own `cache-control`. It also unit-tests directly, like `/healthz`.
+- **The footer links to the absolute URL**, beside About, so the link costs no hop.
+- **No Kage session, client, route or cache exception.** `/kage/anything` stays the ordinary not-found page.
+
+**Consequences.**
+
+- The redirect carries the fixed security headers from the hook but no CSP, as every redirect: SvelteKit adds the CSP only to rendered pages (ADR-055).
+- `tests/unit/kage.test.ts` is the only test that catches a missing `cache-control`, because the hook adds `no-store` to any response without one (ADR-045). `tests/e2e/kage.test.ts` covers the rest.

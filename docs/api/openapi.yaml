@@ -39,6 +39,8 @@ tags:
     description: Old URLs that redirect permanently to the current scheme.
   - name: health
     description: Liveness for monitoring.
+  - name: external
+    description: Redirects to other sites.
 security: []
 paths:
   /:
@@ -96,6 +98,25 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/Html'
+  /kage:
+    get:
+      tags: [external]
+      operationId: getKage
+      summary: Redirect to Kage on kagerec.gg
+      description: >-
+        Kage is a separate web app (ADR-085; Kage ADR 0014). The query string is
+        dropped. `/kage/` reaches this route through SvelteKit's own 308 to `/kage`.
+        Any other path under `/kage/` is not found.
+      responses:
+        '307':
+          description: Redirect to `https://kagerec.gg/`
+          headers:
+            Location:
+              schema:
+                type: string
+                const: https://kagerec.gg/
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
   /healthz:
     get:
       tags: [health]

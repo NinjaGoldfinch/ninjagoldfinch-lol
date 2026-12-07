@@ -1,5 +1,8 @@
 // The site's own chrome, from its configured name (PUBLIC_SITE_NAME).
 
+// Kage's front door, a separate web app (ADR-085; Kage ADR 0014). `/kage` and the footer link go here.
+export const KAGE_URL = 'https://kagerec.gg/';
+
 /**
  * The header's wordmark: the name before its last dot, and the rest muted
  * (`ninjagoldfinch` and `.lol`). A name without a dot, or with nothing on one

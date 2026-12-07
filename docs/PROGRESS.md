@@ -104,6 +104,12 @@ Owner request 2026-12-05: build the design review in `docs/design/unslop/BRIEF.m
 - [x] UN-04 Phase 3b, server status beside the hero on `/`, the board below it at full width, stacked below about 1024px (ADR-083) — #167
 - [x] UN-05 Phase 3c, the profile's rank block: tier emblem, LP bar, record and the last ten Ranked Solo/Duo games (ADR-084) — #168, merged into #167's branch, so it reached `main` in #167's squash commit (90eb2e3) with UN-04
 
+## K1 — Kage links
+
+From the Kage plan (NinjaGoldfinch/kage-plan), "Web app": Kage's pages are a separate web app on kagerec.gg (Kage ADR 0014); this site gains two links to it.
+
+- [x] K1-49 `/kage` redirects (307, no-store) to `https://kagerec.gg/`, and a Kage link in the footer (ADR-085)
+
 ## RV — fixes from the code review of 2026-11-03
 
 - [x] RV-01 The deploy test cannot touch the real repo: every `GIT_*` location variable unset — #73

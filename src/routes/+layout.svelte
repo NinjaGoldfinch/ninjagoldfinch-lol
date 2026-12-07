@@ -10,7 +10,7 @@
 	import { PUBLIC_SITE_NAME } from '$app/env/public';
 	import favicon from '#lib/assets/favicon.svg';
 	import SearchForm from '#lib/components/SearchForm.svelte';
-	import { isCurrentSection, wordmark } from '#lib/domain/site.ts';
+	import { isCurrentSection, KAGE_URL, wordmark } from '#lib/domain/site.ts';
 	import { LEGAL_NOTICE } from '#lib/legal.ts';
 	import type { LayoutProps } from './$types';
 
@@ -77,7 +77,10 @@
 
 	<footer class="mt-16 border-t border-border pt-8 pb-12 text-13 text-muted">
 		<div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:px-8">
-			<nav><a href="/about" class="font-medium text-text-2 hover:text-text">About</a></nav>
+			<nav class="flex gap-4">
+				<a href="/about" class="font-medium text-text-2 hover:text-text">About</a>
+				<a href={KAGE_URL} class="font-medium text-text-2 hover:text-text">Kage</a>
+			</nav>
 			<p class="max-w-[72ch]">{LEGAL_NOTICE}</p>
 		</div>
 	</footer>
